@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/lib/supabase/database.types";
-import { requirePublicEnv } from "@/lib/env";
+import { requirePublicEnv, getEnvErrors } from "@/lib/env";
+import { isPreviewMode } from "@/lib/demo/preview";
+import { createOfflineClient } from "@/lib/supabase/offline";
 
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
@@ -9,6 +11,12 @@ import { requirePublicEnv } from "@/lib/env";
  * you need the service role key (never expose it to the browser).
  */
 export async function createClient() {
+  // Preview mode has no database by definition: hand back an inert client so
+  // pages render their demo state instead of throwing on missing env vars.
+  if (isPreviewMode() && getEnvErrors().length > 0) {
+    return createOfflineClient() as unknown as ReturnType<typeof createServerClient<Database>>;
+  }
+
   const cookieStore = await cookies();
   const env = requirePublicEnv();
 

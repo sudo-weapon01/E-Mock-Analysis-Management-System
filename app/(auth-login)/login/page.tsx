@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginForm, type LoginNotice } from "@/components/auth/login-form";
+import { DEMO_ACCOUNTS, isPreviewMode } from "@/lib/demo/preview";
 
 export const metadata: Metadata = {
   title: "Sign in — E-Mock Analysis",
@@ -23,5 +24,16 @@ export default async function LoginPage({
     ? (params.notice as LoginNotice)
     : null;
 
-  return <LoginForm notice={notice} email={params.email ?? ""} />;
+  // In preview mode there is no database, so surface the demo accounts and let
+  // the user sign in with one click. Production never reaches this branch.
+  const demoAccounts = isPreviewMode()
+    ? DEMO_ACCOUNTS.map(({ email: demoEmail, password, label, description }) => ({
+        email: demoEmail,
+        password,
+        label,
+        description,
+      }))
+    : null;
+
+  return <LoginForm notice={notice} email={params.email ?? ""} demoAccounts={demoAccounts} />;
 }

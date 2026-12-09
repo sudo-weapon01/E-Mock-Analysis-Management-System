@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { SchoolProfileForm } from "@/components/settings/school-profile-form";
 import { Require2faToggle } from "@/components/settings/require-2fa-toggle";
 import { ROLE_LABELS } from "@/lib/auth/roles";
+import { DEMO_STAFF } from "@/lib/demo/preview";
+import { getPreviewAccount } from "@/lib/demo/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Settings" };
@@ -14,25 +16,26 @@ export default async function SettingsPage() {
   const { profile, school } = await requireSession();
   const supabase = await createClient();
   const canEdit = profile.role === "ADMIN";
+  const preview = await getPreviewAccount();
 
-  const { data: users } = await supabase
-    .from("profiles")
-    .select("id, full_name, role, is_active")
-    .eq("school_id", school!.id)
-    .order("full_name");
+  // Preview mode renders synthetic staff/counts (no reachable database).
+  const users = preview ? DEMO_STAFF : (
+    await supabase
+      .from("profiles")
+      .select("id, full_name, role, is_active")
+      .eq("school_id", school!.id)
+      .order("full_name")
+  ).data;
 
-  const { count: classCount } = await supabase
-    .from("classes")
-    .select("id", { count: "exact", head: true })
-    .eq("school_id", school!.id);
-  const { count: subjectCount } = await supabase
-    .from("subjects")
-    .select("id", { count: "exact", head: true })
-    .eq("school_id", school!.id);
-  const { count: yearCount } = await supabase
-    .from("academic_years")
-    .select("id", { count: "exact", head: true })
-    .eq("school_id", school!.id);
+  const classCount = preview
+    ? 5
+    : (await supabase.from("classes").select("id", { count: "exact", head: true }).eq("school_id", school!.id)).count;
+  const subjectCount = preview
+    ? 9
+    : (await supabase.from("subjects").select("id", { count: "exact", head: true }).eq("school_id", school!.id)).count;
+  const yearCount = preview
+    ? 1
+    : (await supabase.from("academic_years").select("id", { count: "exact", head: true }).eq("school_id", school!.id)).count;
 
   return (
     <div className="space-y-6">

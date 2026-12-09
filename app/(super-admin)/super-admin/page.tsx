@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getPreviewAccount } from "@/lib/demo/session";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ const KPIS = [
 export default async function SuperAdminOverviewPage() {
   await requireSuperAdmin();
   const supabase = await createClient();
+  const preview = await getPreviewAccount();
 
   const [
     schoolsRes,
@@ -44,7 +46,36 @@ export default async function SuperAdminOverviewPage() {
     adminsRes,
     recentRes,
     activityRes,
-  ] = await Promise.all([
+  ] = preview
+    ? [
+        {
+          data: [
+            { id: "s1", name: "Glory Junior High School", status: "ACTIVE", setup_step: 7, joined_at: "2026-09-01", region: "Greater Accra" },
+            { id: "s2", name: "Hope Academy JHS", status: "ACTIVE", setup_step: 4, joined_at: "2026-10-12", region: "Ashanti" },
+            { id: "s3", name: "St. Theresa R/C JHS", status: "SUSPENDED", setup_step: 7, joined_at: "2026-08-20", region: "Central" },
+            { id: "s4", name: "Bright Future Preparatory", status: "ACTIVE", setup_step: 7, joined_at: "2026-11-02", region: "Western" },
+          ],
+        },
+        { count: 3 },
+        { count: 1 },
+        { count: 486 },
+        { count: 24 },
+        { count: 4 },
+        {
+          data: [
+            { id: "s4", name: "Bright Future Preparatory", status: "ACTIVE", setup_step: 7, joined_at: "2026-11-02", region: "Western" },
+            { id: "s2", name: "Hope Academy JHS", status: "ACTIVE", setup_step: 4, joined_at: "2026-10-12", region: "Ashanti" },
+          ],
+        },
+        {
+          data: [
+            { action: "SCHOOL_CREATED", entity: "schools", school_id: "s4", created_at: new Date(Date.now() - 706e5).toISOString() },
+            { action: "SCORES_SAVED", entity: "scores", school_id: "s1", created_at: new Date(Date.now() - 36e5).toISOString() },
+            { action: "SCHOOL_SUSPENDED", entity: "schools", school_id: "s3", created_at: new Date(Date.now() - 158e5).toISOString() },
+          ],
+        },
+      ] as const
+    : await Promise.all([
     supabase.from("schools").select("id, name, status, setup_step, joined_at, region"),
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("status", "ACTIVE"),
     supabase.from("schools").select("id", { count: "exact", head: true }).eq("status", "SUSPENDED"),

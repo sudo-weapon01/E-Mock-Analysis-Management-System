@@ -1,6 +1,7 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { resolveRouteAccess } from "@/lib/auth/route-access";
+import { DEMO_ACCOUNTS, findDemoAccount, isPreviewMode } from "@/lib/demo/preview";
 
 /**
  * Edge middleware: refreshes the Supabase cookie session, then enforces
@@ -10,6 +11,62 @@ import { resolveRouteAccess } from "@/lib/auth/route-access";
 export async function middleware(request: NextRequest) {
   const { supabaseResponse, supabase, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
+
+  // ---- Preview mode -------------------------------------------------------
+  // When no database is reachable, a signed demo cookie stands in for the
+  // Supabase session. We only need to confirm the cookie names a known demo
+  // account; the real signature check happens in the Node runtime (lib/demo).
+  if (!user && isPreviewMode()) {
+    const cookie = request.cookies.get("emock_preview")?.value;
+    const body = cookie?.split(".")[0];
+    let email: string | null = null;
+    if (body) {
+      try {
+        const decoded = JSON.parse(atob(body.replace(/-/g, "+").replace(/_/g, "/"))) as {
+          email?: string;
+        };
+        email = decoded.email ?? null;
+      } catch {
+        email = null;
+      }
+    }
+
+    const account = email ? findDemoAccount(email) : null;
+
+    if (account) {
+      const access = resolveRouteAccess({
+        pathname,
+        role: account.role,
+        isActive: true,
+        schoolSuspended: false,
+        mustChangePassword: false,
+      });
+      if (access.action === "redirect") {
+        const url = request.nextUrl.clone();
+        url.pathname = access.to;
+        url.search = "";
+        return Response.redirect(url);
+      }
+      return supabaseResponse;
+    }
+
+    // Not signed in: the login screen is public, everything else goes there.
+    const access = resolveRouteAccess({
+      pathname,
+      role: null,
+      isActive: false,
+      schoolSuspended: false,
+      mustChangePassword: false,
+    });
+    if (access.action === "redirect") {
+      const url = request.nextUrl.clone();
+      url.pathname = access.to;
+      url.search = "";
+      return Response.redirect(url);
+    }
+    void DEMO_ACCOUNTS;
+    return supabaseResponse;
+  }
 
   // Environment not configured: let the app render the setup guide.
   if (!supabase) return supabaseResponse;

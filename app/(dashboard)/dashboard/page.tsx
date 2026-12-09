@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { loadResultsDataset } from "@/lib/data/results";
+import { getPreviewAccount } from "@/lib/demo/session";
 import { buildSchoolSummary, resolveAssessment } from "@/lib/data/analytics";
 import { performanceBand, gradeFor, DEFAULT_GRADE_SCALE } from "@/lib/computation/engine";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -42,6 +43,41 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const schoolId = school!.id;
 
+  // ---- Preview mode: synthetic rows so the page renders with no database ---
+  // Every query below is skipped; the shapes match what the Supabase client
+  // returns so the rest of the component is unchanged.
+  const preview = await getPreviewAccount();
+  const isPreview = Boolean(preview);
+
+  const previewRows = preview
+    ? {
+        studentsRes: { count: 135, data: null },
+        classesRes: { count: 5, data: null },
+        subjectsRes: { count: 9, data: null },
+        sheetsRes: {
+          data: [
+            { status: "APPROVED", assessment_id: "a1" },
+            { status: "APPROVED", assessment_id: "a2" },
+            { status: "APPROVED", assessment_id: "a3" },
+            { status: "SUBMITTED", assessment_id: "a3" },
+            { status: "SUBMITTED", assessment_id: "a2" },
+            { status: "DRAFT", assessment_id: "a3" },
+            { status: "RETURNED", assessment_id: "a1" },
+          ] as { status: "DRAFT" | "SUBMITTED" | "APPROVED" | "RETURNED"; assessment_id: string }[],
+        },
+        assessmentRes: { data: { id: "a3", name: "End of Term 2", type: "SBA_TERMINAL", score_entry_deadline: null } },
+        announcementsRes: { data: [] as never[] },
+        activityRes: {
+          data: [
+            { action: "SCORES_SAVED", entity: "scores", created_at: new Date(Date.now() - 36e5).toISOString(), actor_id: "p1" },
+            { action: "REPORT_GENERATED", entity: "report_cards", created_at: new Date(Date.now() - 108e5).toISOString(), actor_id: "p1" },
+            { action: "SHEET_APPROVED", entity: "score_sheets", created_at: new Date(Date.now() - 18e6).toISOString(), actor_id: "p1" },
+            { action: "STUDENT_IMPORTED", entity: "students", created_at: new Date(Date.now() - 9e7).toISOString(), actor_id: "p1" },
+          ],
+        },
+      }
+    : null;
+
   const [
     studentsRes,
     classesRes,
@@ -50,44 +86,57 @@ export default async function DashboardPage() {
     assessmentRes,
     announcementsRes,
     activityRes,
-  ] = await Promise.all([
-    supabase
-      .from("students")
-      .select("id", { count: "exact", head: true })
-      .eq("school_id", schoolId),
-    supabase.from("classes").select("id", { count: "exact", head: true }).eq("school_id", schoolId),
-    supabase
-      .from("subjects")
-      .select("id", { count: "exact", head: true })
-      .eq("school_id", schoolId),
-    supabase.from("score_sheets").select("status, assessment_id").eq("school_id", schoolId),
-    supabase
-      .from("assessments")
-      .select("id, name, type, score_entry_deadline")
-      .eq("school_id", schoolId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-    supabase
-      .from("announcements")
-      .select("*")
-      .or(`target_school_ids.ov.{${schoolId}},target_school_ids.eq.{}`)
-      .lte("starts_at", new Date().toISOString())
-      .or("ends_at.is.null,ends_at.gte." + new Date().toISOString()),
-    supabase
-      .from("audit_logs")
-      .select("action, entity, created_at, actor_id")
-      .eq("school_id", schoolId)
-      .order("created_at", { ascending: false })
-      .limit(6),
-  ]);
+  ] = previewRows
+    ? [
+        previewRows.studentsRes,
+        previewRows.classesRes,
+        previewRows.subjectsRes,
+        previewRows.sheetsRes,
+        previewRows.assessmentRes,
+        previewRows.announcementsRes,
+        previewRows.activityRes,
+      ] as const
+    : await Promise.all([
+        supabase
+          .from("students")
+          .select("id", { count: "exact", head: true })
+          .eq("school_id", schoolId),
+        supabase.from("classes").select("id", { count: "exact", head: true }).eq("school_id", schoolId),
+        supabase
+          .from("subjects")
+          .select("id", { count: "exact", head: true })
+          .eq("school_id", schoolId),
+        supabase.from("score_sheets").select("status, assessment_id").eq("school_id", schoolId),
+        supabase
+          .from("assessments")
+          .select("id, name, type, score_entry_deadline")
+          .eq("school_id", schoolId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("announcements")
+          .select("*")
+          .or(`target_school_ids.ov.{${schoolId}},target_school_ids.eq.{}`)
+          .lte("starts_at", new Date().toISOString())
+          .or("ends_at.is.null,ends_at.gte." + new Date().toISOString()),
+        supabase
+          .from("audit_logs")
+          .select("action, entity, created_at, actor_id")
+          .eq("school_id", schoolId)
+          .order("created_at", { ascending: false })
+          .limit(6),
+      ]);
 
   // Dismissals for the current user
-  const { data: dismissals } = await supabase
-    .from("announcement_dismissals")
-    .select("announcement_id")
-    .eq("user_id", userId);
-  const dismissedIds = new Set((dismissals ?? []).map((d) => d.announcement_id));
+  const dismissedIds = new Set<string>();
+  if (!isPreview) {
+    const { data: dismissals } = await supabase
+      .from("announcement_dismissals")
+      .select("announcement_id")
+      .eq("user_id", userId);
+    for (const row of dismissals ?? []) dismissedIds.add(row.announcement_id);
+  }
 
   const announcements = (announcementsRes.data ?? []).filter((a) => !dismissedIds.has(a.id));
 
@@ -95,12 +144,17 @@ export default async function DashboardPage() {
   let overdue = 0;
   const now = Date.now();
 
-  const { data: allAssessments } = await supabase
-    .from("assessments")
-    .select("id, score_entry_deadline")
-    .eq("school_id", schoolId);
-  const deadlineByAssessment = new Map(
-    (allAssessments ?? []).map((a) => [a.id, a.score_entry_deadline]),
+  const deadlineByAssessment = new Map<string, string | null>(
+    isPreview
+      ? [["a3", new Date(Date.now() - 864e5).toISOString()]]
+      : (
+          (
+            await supabase
+              .from("assessments")
+              .select("id, score_entry_deadline")
+              .eq("school_id", schoolId)
+          ).data ?? []
+        ).map((a) => [a.id, a.score_entry_deadline]),
   );
 
   for (const sheet of sheetsRes.data ?? []) {

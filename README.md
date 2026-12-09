@@ -171,6 +171,31 @@ npx supabase db reset && npm run seed
 
 Override with `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`.
 
+## 5b. Preview mode (running without a database)
+
+If Supabase is not configured yet — or the machine has no outbound network, as in
+a sandbox preview — the app can still be used end-to-end in **preview mode**:
+
+- `npm run dev` turns it on automatically (`EMOCK_PREVIEW_MODE` defaults to `true`
+  in development and is **forced off** when `NODE_ENV=production`).
+- The login screen lists three demo accounts. One click fills the form; any
+  password is accepted for a demo email because no database is consulted.
+- A signed, httpOnly cookie (`emock_preview`, HMAC-SHA256) carries the session.
+  The guards read it and return a synthetic profile + school, and pages use the
+  deterministic demo dataset from `lib/demo/dataset.ts`.
+- Every page shows a **"Demo data"** badge, and nothing is written anywhere.
+
+Demo accounts:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| School admin — Glory JHS | `admin@gloryjhs.edu.gh` | `Teacher123!` |
+| Class teacher — JHS 1A | `yaw.mensah@gloryjhs.edu.gh` | `Teacher123!` |
+| Super Admin | `superadmin@emock.app` | `SuperAdmin123!` |
+
+Set `EMOCK_PREVIEW_MODE=false` (or connect real Supabase keys) to use genuine
+Supabase authentication, which is the only mode that can ever run in production.
+
 ## 6. Tests, lint, types
 
 ```bash

@@ -8,6 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkPassword } from "@/lib/security/password";
 import { rateLimit, resetRateLimit } from "@/lib/security/rate-limit";
 import type { Database } from "@/lib/supabase/database.types";
+import { authenticateDemo, isPreviewMode } from "@/lib/demo/preview";
+import { setPreviewSession, clearPreviewSession } from "@/lib/demo/session";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const LOGIN_MAX_FAILURES = 5;
@@ -38,6 +40,22 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   if (!email || !password) {
     return { error: "Enter your email and password." };
+  }
+
+  // ---- Preview mode ------------------------------------------------------
+  // No database is reachable (sandbox preview / evaluation build), so a demo
+  // account signs in against a signed local cookie instead of Supabase. This
+  // branch is impossible in production — see isPreviewMode().
+  if (isPreviewMode()) {
+    const demo = authenticateDemo(email, password);
+    if (!demo) {
+      return {
+        error:
+          "That account is not available in preview mode. Use one of the demo accounts listed below the form.",
+      };
+    }
+    await setPreviewSession(demo.email);
+    redirect(demo.role === "SUPER_ADMIN" ? "/super-admin" : "/dashboard");
   }
 
   const key = `login:${email}:${ip}`;
@@ -239,6 +257,7 @@ export async function resetPassword(
 
 /** Sign out and clear the session (sidebar logout button). */
 export async function logout(): Promise<void> {
+  await clearPreviewSession();
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login?notice=signed-out");

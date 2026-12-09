@@ -4,6 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { EnvSetupError } from "@/components/env-setup-error";
 import { getEnvErrors } from "@/lib/env";
+import { isPreviewMode } from "@/lib/demo/preview";
+import { PreviewBanner } from "@/components/demo/preview-banner";
 import "./globals.css";
 
 const inter = localFont({
@@ -44,13 +46,18 @@ export default function RootLayout({
 }>) {
   // Fail fast with a setup guide instead of a blank page / runtime crash when
   // required environment variables are missing (validated once per request).
-  const envErrors = getEnvErrors();
+  //
+  // Exception: in preview mode a database is not expected, so a missing
+  // environment must not block the whole app — the demo session cookie handles
+  // authentication instead (see lib/demo/preview.ts).
+  const envErrors = isPreviewMode() ? [] : getEnvErrors();
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           {envErrors.length > 0 ? <EnvSetupError errors={envErrors} /> : children}
+          <PreviewBanner />
           <Toaster />
         </ThemeProvider>
       </body>

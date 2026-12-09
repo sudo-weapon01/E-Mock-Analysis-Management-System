@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Profile, ProfileRole, School } from "@/lib/supabase/database.types";
+import { demoProfile, demoSchool } from "@/lib/demo/preview";
+import { getPreviewAccount } from "@/lib/demo/session";
 
 export interface SessionContext {
   userId: string;
@@ -15,6 +17,17 @@ export interface SessionContext {
  * deactivated, or the school is suspended.
  */
 export async function requireSession(): Promise<SessionContext> {
+  // Preview mode: a signed demo cookie replaces the Supabase session so every
+  // screen is explorable without a reachable database. See lib/demo/preview.ts.
+  const preview = await getPreviewAccount();
+  if (preview) {
+    return {
+      userId: demoProfile(preview).id,
+      profile: demoProfile(preview),
+      school: preview.role === "SUPER_ADMIN" ? null : demoSchool(),
+    };
+  }
+
   const supabase = await createClient();
 
   const {
