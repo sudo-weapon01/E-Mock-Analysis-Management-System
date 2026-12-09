@@ -177,7 +177,7 @@ export default async function DashboardPage() {
                 School setup — {setupDone} of {setupTotal} steps complete
               </CardTitle>
               <Button size="sm" asChild>
-                <Link href="/settings">Continue setup</Link>
+                <Link href="/setup">Continue setup</Link>
               </Button>
             </div>
             <CardDescription>

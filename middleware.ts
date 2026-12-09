@@ -11,6 +11,9 @@ export async function middleware(request: NextRequest) {
   const { supabaseResponse, supabase, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
+  // Environment not configured: let the app render the setup guide.
+  if (!supabase) return supabaseResponse;
+
   if (!user) {
     const access = resolveRouteAccess({
       pathname,

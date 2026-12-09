@@ -31,6 +31,9 @@ export const SUPER_ADMIN_PREFIX = "/super-admin" as const;
 /** Routes reachable without a session. */
 export const PUBLIC_PATH_PREFIXES = [
   "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/auth",
   "/verify",
   "/privacy",
   "/terms",
