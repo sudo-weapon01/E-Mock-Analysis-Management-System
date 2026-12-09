@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
     EMOCK_PREVIEW_MODE: process.env.EMOCK_PREVIEW_MODE ?? "",
   },
   poweredByHeader: false,
+  images: {
+    // Passport photos, logos, signatures and stamps are served from private
+    // Supabase Storage buckets through signed URLs.
+    remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
+  },
   // The preview host proxies dev requests from a different origin.
   allowedDevOrigins: ["*.e2b.app", "*.arena.ai", "localhost:3000"],
   async headers() {

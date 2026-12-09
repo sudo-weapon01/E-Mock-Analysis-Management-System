@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 export const metadata: Metadata = { title: "About" };
 
 const APP_VERSION = "0.1.0 (Phase 1)";
-const DEVELOPER_PHONE = "+233 00 000 0000"; // placeholder — replace before launch
+const DEVELOPER_PHONE = "+233 24 266 5367";
 
 export default function AboutPage() {
   return (

@@ -67,8 +67,21 @@ export async function middleware(request: NextRequest) {
     return supabaseResponse;
   }
 
-  // Environment not configured: let the app render the setup guide.
-  if (!supabase) return supabaseResponse;
+  // Environment not configured: send every page to the setup guide instead of
+  // rendering a crash. Health checks and assets stay reachable.
+  if (!supabase) {
+    if (
+      pathname === "/setup-error" ||
+      pathname.startsWith("/api/") ||
+      pathname.startsWith("/_next")
+    ) {
+      return supabaseResponse;
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = "/setup-error";
+    url.search = "";
+    return Response.redirect(url);
+  }
 
   if (!user) {
     const access = resolveRouteAccess({

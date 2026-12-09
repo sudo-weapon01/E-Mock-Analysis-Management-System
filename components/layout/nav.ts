@@ -1,4 +1,5 @@
 import {
+  Users,
   LayoutDashboard,
   BarChart3,
   FileText,
@@ -23,6 +24,7 @@ export interface NavItem {
 /** School sidebar order is fixed by Section 6 of the spec. */
 export const SCHOOL_NAV: NavItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Students", href: "/students", icon: Users },
   { label: "Analysis", href: "/analysis", icon: BarChart3 },
   { label: "Report Cards", href: "/report-cards", icon: FileText },
   { label: "Results", href: "/results", icon: Table2 },

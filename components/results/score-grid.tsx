@@ -30,6 +30,52 @@ export interface GridEntry {
  *   header shows an animated save indicator (typing → saving → saved).
  * - Absent toggles wipe and lock the row.
  */
+
+/**
+ * Offline draft queue (Section: "offline software").
+ *
+ * When a save fails because the device is offline the staged marks are kept in
+ * localStorage under a key unique to this sheet, the grid shows
+ * "Offline: n pending", and the queue is flushed automatically as soon as the
+ * browser reports it is back online. Drafts never leave the device.
+ */
+function draftKey(schoolId: string, assessmentId: string, classId: string, subjectId: string) {
+  return `emock:pending:${schoolId}:${assessmentId}:${classId}:${subjectId}`;
+}
+
+function readDraft(key: string): Record<string, GridEntry> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as Record<string, GridEntry>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDraft(key: string, entries: Record<string, GridEntry>, ids: string[]) {
+  if (typeof window === "undefined") return;
+  try {
+    const current = readDraft(key);
+    for (const id of ids) if (entries[id]) current[id] = entries[id];
+    window.localStorage.setItem(key, JSON.stringify(current));
+  } catch {
+    // Storage full or blocked (private mode) — saving still works when online.
+  }
+}
+
+function clearDraft(key: string, ids: string[]) {
+  if (typeof window === "undefined") return;
+  try {
+    const current = readDraft(key);
+    for (const id of ids) delete current[id];
+    if (Object.keys(current).length === 0) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(current));
+  } catch {
+    // ignore
+  }
+}
+
 export function ScoreGrid({
   students,
   studentIds,
@@ -64,10 +110,28 @@ export function ScoreGrid({
   });
 
   const [dirty, setDirty] = useState<Set<string>>(new Set());
-  const [status, setStatus] = useState<"idle" | "dirty" | "saving" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "dirty" | "saving" | "saved" | "error" | "offline">(
+    "idle",
+  );
+  const [pendingCount, setPendingCount] = useState(0);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyRef = useRef<Set<string>>(new Set());
+  const storageKey = draftKey(schoolId, assessmentId, classId, subjectId);
+
+  // Restore any marks that could not be saved while the device was offline.
+  useEffect(() => {
+    const saved = readDraft(storageKey);
+    const ids = Object.keys(saved);
+    if (ids.length === 0) return;
+    setEntries((prev) => {
+      const next = { ...prev };
+      for (const id of ids) if (next[id]) next[id] = saved[id];
+      return next;
+    });
+    setPendingCount(ids.length);
+    setStatus("offline");
+  }, [storageKey]);
 
   const computed = useMemo(() => {
     const totals = students.map((s) => {
@@ -133,11 +197,23 @@ export function ScoreGrid({
 
       const result = await saveScores(payload);
       if (!result.ok) {
-        setStatus("error");
-        toast.error("Could not save", { description: result.error ?? "Unknown error." });
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        if (offline) {
+          writeDraft(storageKey, entries, ids);
+          setPendingCount((count) => count + ids.length);
+          setStatus("offline");
+          toast.warning("Saved on this device", {
+            description: `${ids.length} mark(s) will sync automatically when you are back online.`,
+          });
+        } else {
+          setStatus("error");
+          toast.error("Could not save", { description: result.error ?? "Unknown error." });
+        }
         return;
       }
 
+      clearDraft(storageKey, ids);
+      setPendingCount(0);
       dirtyRef.current = new Set();
       setDirty(new Set());
       setStatus("saved");
@@ -146,7 +222,7 @@ export function ScoreGrid({
         description: `${result.saved} record${result.saved === 1 ? "" : "s"} recomputed with grades and positions.`,
       });
     },
-    [assessmentId, classId, demo, entries, schoolId, studentIds, subjectId],
+    [assessmentId, classId, demo, entries, schoolId, storageKey, studentIds, subjectId],
   );
 
   // Debounced auto-save
@@ -161,6 +237,21 @@ export function ScoreGrid({
       if (timer.current) clearTimeout(timer.current);
     };
   }, [entries, persist]);
+
+  // Flush the offline queue as soon as connectivity returns.
+  useEffect(() => {
+    function flush() {
+      const saved = readDraft(storageKey);
+      const ids = Object.keys(saved);
+      if (ids.length === 0) return;
+      dirtyRef.current = new Set(ids);
+      setDirty(new Set(ids));
+      setStatus("dirty");
+      void persist(ids);
+    }
+    window.addEventListener("online", flush);
+    return () => window.removeEventListener("online", flush);
+  }, [persist, storageKey]);
 
   function update(studentId: string, patch: Partial<GridEntry>) {
     if (locked) {
@@ -182,7 +273,12 @@ export function ScoreGrid({
       {/* Sticky status bar */}
       <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/95 px-4 py-2.5 shadow-soft backdrop-blur">
         <div className="flex items-center gap-3 text-sm">
-          <StatusPill status={status} lastSaved={lastSaved} dirtyCount={dirty.size} />
+          <StatusPill
+            status={status}
+            lastSaved={lastSaved}
+            dirtyCount={dirty.size}
+            pendingCount={pendingCount}
+          />
           <span className="text-muted-foreground">
             {filled}/{students.length} complete
           </span>
@@ -414,11 +510,20 @@ function StatusPill({
   status,
   lastSaved,
   dirtyCount,
+  pendingCount,
 }: {
-  status: "idle" | "dirty" | "saving" | "saved" | "error";
+  status: "idle" | "dirty" | "saving" | "saved" | "error" | "offline";
   lastSaved: Date | null;
   dirtyCount: number;
+  pendingCount: number;
 }) {
+  if (status === "offline") {
+    return (
+      <Badge variant="warning" className="gap-1">
+        <CloudOff className="h-3 w-3" /> Offline: {pendingCount || dirtyCount} pending
+      </Badge>
+    );
+  }
   if (status === "saving") {
     return (
       <Badge variant="info" className="gap-1.5">

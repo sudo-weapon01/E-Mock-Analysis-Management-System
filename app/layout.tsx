@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   description:
     "Better Analysis… Brighter Future! The Smart Choice for Efficient Assessment and Performance Management for Ghanaian Basic/JHS schools.",
-  manifest: "/manifest.json",
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
