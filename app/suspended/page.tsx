@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 
 /** Placeholder developer contact — replace with the real number before launch. */
-const SUPPORT_PHONE = "+233 00 000 0000";
+const SUPPORT_PHONE = "+233 24 266 5367";
 const SUPPORT_WHATSAPP = "https://wa.me/233000000000";
 
 export default function SuspendedPage() {

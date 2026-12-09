@@ -31,10 +31,10 @@ React Hook Form + Zod · TanStack Table · SheetJS · Dexie · Serwist PWA · Vi
 | 12 | **Predictive & tracking analytics** (`/analytics`) — cohort trend, most improved, at-risk watchlist, linear-regression projections with confidence, per-student drill-down | ✅ |
 | 14 | **Visual system** — colour palette, 3D tilt cards, scroll reveals, count-ups, animated SVG charts, loading skeletons, print styles. Public preview at `/showcase` | ✅ |
 | 2 | Super Admin area: overview is live; schools CRUD, suspend/activate UI, announcements, audit-log viewer pending | 🟡 |
-| 3 | New-school setup wizard + full Settings (school profile + security are live) | 🟡 |
-| 4 | Students module UI: data model, photo bucket and RLS are live; import/promotion screens pending | 🟡 |
+| 3 | **Settings** (`/settings`) — school profile + branding uploads (logo, head teacher signature, stamp), academic years & terms, classes, subjects, teacher accounts, grading scale and the remark bank are all live. Setup checklist at `/setup` | ✅ |
+| 4 | **Students** (`/students`) — search/filter/paginate, add/edit/delete with passport photo upload to Storage, Excel import (with template download) and Excel export | ✅ |
 | 6 | Score approval workflow (sheet states exist; submit/review UI pending) | 🟡 |
-| 13 | Offline/PWA caching, Excel import/export, native Windows build | 🔜 |
+| 13 | **Offline score drafts** (localStorage queue, auto-sync when back online) + installable PWA (`/manifest.webmanifest`). Excel import/export live on `/students`. Native Windows build not offered — the PWA installs like an app | ✅ |
 
 ### Data source: live rows or labelled demo data
 
