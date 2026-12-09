@@ -1,1 +1,216 @@
-# E-Mock-Analysis-Management-System
+# E-Mock Analysis & Report Card Management System
+
+**Better Analysis… Brighter Future!**
+
+A production-quality, **multi-school** web application for SBA (School-Based Assessment),
+Mock Exam and Report Card analysis for Ghanaian Basic/JHS schools (adaptable to SHS).
+
+> One deployment serves many schools. Each school's data is completely isolated by
+> database Row Level Security (RLS). The software owner manages all schools through a
+> **Super Admin** area. **Lifetime licence — no renewal, no expiry, no activation server.**
+
+**Tech stack:** Next.js 15 (App Router, TypeScript strict) · Tailwind CSS + shadcn/ui ·
+Supabase (Postgres + Auth + Storage, `@supabase/ssr`) · Recharts · @react-pdf/renderer ·
+React Hook Form + Zod · TanStack Table · SheetJS · Dexie · Serwist PWA · Vitest
+
+---
+
+## 1. Features (build status)
+
+| Phase | Module                                                                                                                                                                                                          | Status |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1     | Project setup, schema + RLS helpers, Supabase Auth (roles/school/suspended redirects), password rules, login rate limiting, forced first-login password change, security headers, seed, app layout with sidebar | ✅     |
+| 2     | Super Admin area (overview, schools CRUD, suspend/activate, audit log, mandatory 2FA)                                                                                                                           | 🔜     |
+| 3     | New-school setup wizard + full Settings                                                                                                                                                                         | 🔜     |
+| 4     | Students module (photos, Excel import, promotion)                                                                                                                                                               | 🔜     |
+| 5     | Score entry grid with paper components + computation engine                                                                                                                                                     | 🔜     |
+| 6     | Score approval workflow, deadlines, notifications                                                                                                                                                               | 🔜     |
+| 7     | Broadsheet (screen/PDF/Excel) + Rankings                                                                                                                                                                        | 🔜     |
+| 8     | Report cards (PDF, bulk) + QR verification                                                                                                                                                                      | 🔜     |
+| 9     | Dashboard (charts, checklist, announcements)                                                                                                                                                                    | 🔜     |
+| 10–14 | Analysis, Performance, Analytics, support mode, offline/PWA, final pass                                                                                                                                         | 🔜     |
+
+Modules from later phases currently render an honest "ships in Phase N" empty state;
+navigation, guards and the full data model are already live.
+
+---
+
+## 2. Prerequisites
+
+- **Node.js 20+** (tested on 22) and npm
+- A **Supabase** project (cloud) _or_ Docker for local Supabase
+- A **Vercel** account (for deployment)
+
+## 3. Supabase setup
+
+### Option A — Local development (Docker required)
+
+```bash
+npx supabase start            # boots Postgres/Auth/Storage/Studio (see supabase/config.toml)
+npx supabase db reset         # applies supabase/migrations/* then supabase/seed.sql
+```
+
+Local keys are printed by `npx supabase status -o env` — copy them into `.env.local`.
+
+### Option B — Cloud project
+
+1. Create a project at https://supabase.com (choose a region near your users).
+2. Apply migrations and seed:
+
+```bash
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push          # runs supabase/migrations/*.sql in order
+# then run supabase/seed.sql from the SQL editor (or):
+npx supabase db execute -f supabase/seed.sql
+```
+
+3. In **Authentication → Providers → Email**, keep email/password enabled.
+4. In **Storage**, the migration already creates the private buckets
+   `student-photos` and `school-assets` with per-school RLS policies.
+
+### Database schema
+
+All schema lives in `supabase/migrations/`:
+
+- `20261209000001_initial_schema.sql` — 19 tables, `current_school_id()` /
+  `is_super_admin()` / `current_school_is_active()` SECURITY DEFINER helpers,
+  complete RLS policies (school tenancy + Super Admin read-everywhere),
+  the `handle_new_user()` sign-up trigger, private Storage buckets with
+  school-prefixed paths (`school-assets/{school_id}/…`, `student-photos/{school_id}/…`)
+  and the public `verify_report_code()` RPC.
+
+**Key isolation guarantees (tested in `tests/integration/rls.test.ts`):**
+
+- every school-owned row carries a non-null `school_id`;
+- school users can only read/write `school_id = current_school_id()`;
+- writes are blocked for members of **suspended** schools;
+- `profiles.role` / `school_id` / `is_active` are **column-revoked** from the browser
+  (no self-escalation to Super Admin, no re-activating a disabled account);
+- Storage objects are only visible/writable under your own school prefix.
+
+## 4. Local development
+
+```bash
+cp .env.example .env.local     # fill in Supabase values
+npm install
+npm run seed                   # creates demo users + uploads placeholder photos
+npm run dev                    # http://localhost:3000
+```
+
+Run migrations + seed from scratch at any time:
+
+```bash
+npx supabase db reset && npm run seed
+```
+
+### Environment variables (`.env.example`)
+
+| Variable                                               | Purpose                                             |
+| ------------------------------------------------------ | --------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                             | Supabase project URL                                |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                        | Public anon key (browser + RLS)                     |
+| `SUPABASE_SERVICE_ROLE_KEY`                            | **Server-only** — account creation, seed, admin ops |
+| `NEXT_PUBLIC_APP_URL`                                  | Absolute URL used in QR verification links          |
+| `TEST_SUPABASE_URL` / `TEST_SUPABASE_SERVICE_ROLE_KEY` | Optional: enable RLS integration tests              |
+
+## 5. Seed data & demo logins
+
+`supabase/seed.sql` (database) + `scripts/seed.ts` (auth users + Storage) create:
+
+- **2 demo schools** — _Glory JHS_ (setup complete) and _Hope Academy JHS_ (setup in progress)
+  — proving data isolation;
+- 3 JHS 3 streams, 9 subjects (4 core + 5 electives), **120 students per school** with
+  placeholder photos, 3 Mock assessments (Mock 2 uses Paper 1 (40) / Paper 2 (60) components),
+  score sheets in a mix of statuses (approved, submitted, one returned, one overdue DRAFT),
+  grading scales, remark templates, verification codes and a sample announcement.
+
+**Demo credentials** (change before any real use):
+
+| Role                        | Email                                                        | Password         |
+| --------------------------- | ------------------------------------------------------------ | ---------------- |
+| Super Admin                 | `superadmin@emock.app`                                       | `SuperAdmin123!` |
+| School admin (Glory JHS)    | `admin@gloryjhs.edu.gh`                                      | `Teacher123!`    |
+| School admin (Hope Academy) | `admin@hopejhs.edu.gh`                                       | `Teacher123!`    |
+| Teachers                    | `<name>@<school>.edu.gh` (e.g. `yaw.mensah@gloryjhs.edu.gh`) | `Teacher123!`    |
+
+Override with `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`.
+
+## 6. Tests, lint, types
+
+```bash
+npm test           # Vitest unit tests (password rules, rate limiting, route guards, JWT/aal, ordinals)
+                   # + RLS integration tests — auto-skipped unless TEST_SUPABASE_* is set
+npm run typecheck  # tsc --noEmit (strict)
+npm run lint       # ESLint
+npm run format     # Prettier
+```
+
+Run the RLS isolation suite against a live database:
+
+```bash
+TEST_SUPABASE_URL=http://127.0.0.1:54321 \
+TEST_SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key> \
+npm test -- tests/integration
+```
+
+## 7. Vercel deployment
+
+1. Push this repository to GitHub and **import it in Vercel** (framework: Next.js).
+2. Add the environment variables from §4 to the Vercel project
+   (Production + Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL` (e.g. `https://your-app.vercel.app`).
+3. In Supabase → **Authentication → URL Configuration**, set the Site URL to your Vercel
+   domain and add it to Redirect URLs.
+4. Deploy. Every push to `main` auto-deploys.
+
+Security headers (CSP, HSTS, X-Frame-Options, Referrer-Policy) are configured in
+`next.config.ts`. Fonts are **self-hosted** (Inter, via `next/font/local`) — no runtime CDN.
+
+## 8. Creating the first Super Admin (production)
+
+Super Admin accounts are **never** created through the app UI (seed/SQL only) and must use
+two-factor authentication (Phase 2 enforces TOTP enrolment at first login):
+
+```sql
+-- Run in the Supabase SQL editor (or `npx supabase db execute`)
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values (
+  '00000000-0000-0000-0000-000000000000',
+  gen_random_uuid(), 'authenticated', 'authenticated',
+  'owner@yourdomain.com',
+  crypt('ChangeMe123!', gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Platform Owner","role":"SUPER_ADMIN"}',
+  now(), now()
+);
+-- The handle_new_user() trigger creates the profile automatically.
+```
+
+Then sign in, set a strong password, and enrol TOTP (Settings → Security / MFA flow).
+
+## 9. Project structure
+
+```
+app/                    # App Router routes (auth, dashboard, super-admin, verify, legal)
+components/             # ui/ (shadcn-style), layout/, settings/, charts/ (later phases)
+lib/
+  supabase/             # server.ts, client.ts, middleware.ts, admin.ts, public.ts, database.types.ts
+  auth/                 # roles, route guards, route-access decisions, server actions
+  security/             # password rules, rate limiter, session/JWT helpers
+supabase/
+  migrations/           # SQL schema + RLS
+  seed.sql              # demo schools/classes/students/scores
+scripts/seed.ts         # demo auth users + Storage uploads (service role)
+tests/                  # unit + RLS integration suites
+middleware.ts           # session refresh + role/school/forced-password routing
+```
+
+## 10. Licence & support
+
+Lifetime licence per school — **no renewal, no expiry**.
+Developer contact (Call/WhatsApp): see the About page (placeholder number to be replaced).
+Privacy Policy and Terms of Use live at `/privacy` and `/terms` — both are marked
+_"to be reviewed by a legal professional"_ (Ghana Data Protection Act, 2012, Act 843).

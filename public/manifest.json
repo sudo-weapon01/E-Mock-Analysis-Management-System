@@ -1,0 +1,19 @@
+{
+  "name": "E-Mock Analysis & Report Card Management System",
+  "short_name": "E-Mock Analysis",
+  "description": "Better Analysis… Brighter Future! Assessment and performance management for Ghanaian schools.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1E3A8A",
+  "theme_color": "#1E3A8A",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
