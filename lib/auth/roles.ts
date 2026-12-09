@@ -35,6 +35,7 @@ export const PUBLIC_PATH_PREFIXES = [
   "/reset-password",
   "/auth",
   "/verify",
+  "/showcase",
   "/privacy",
   "/terms",
   "/suspended",

@@ -35,6 +35,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The preview host proxies dev requests from a different origin.
+  allowedDevOrigins: ["*.e2b.app", "*.arena.ai", "localhost:3000"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

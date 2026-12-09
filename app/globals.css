@@ -95,3 +95,251 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 }
+
+/* ==========================================================================
+   E-Mock visual system — colour, depth (3D) and motion
+   Everything below is plain CSS so it works with Tailwind v4 without a
+   config file, and every animation is disabled under prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  /* Grade palette (Ghana 1–9 scale). Also consumed by the SVG charts. */
+  --grade-1: #059669;
+  --grade-2: #10b981;
+  --grade-3: #22c55e;
+  --grade-4: #84cc16;
+  --grade-5: #eab308;
+  --grade-6: #f59e0b;
+  --grade-7: #f97316;
+  --grade-8: #ef4444;
+  --grade-9: #b91c1c;
+
+  /* Brand gradients */
+  --grad-brand: linear-gradient(135deg, #1e3a8a 0%, #2563eb 45%, #7c3aed 100%);
+  --grad-gold: linear-gradient(135deg, #f59e0b 0%, #facc15 50%, #fde68a 100%);
+  --grad-mint: linear-gradient(135deg, #047857 0%, #10b981 60%, #6ee7b7 100%);
+  --grad-sunset: linear-gradient(135deg, #be123c 0%, #f97316 55%, #fbbf24 100%);
+  --grad-aurora: linear-gradient(120deg, #0ea5e9 0%, #8b5cf6 45%, #ec4899 100%);
+  --grad-night: linear-gradient(160deg, #0f172a 0%, #1e3a8a 55%, #312e81 100%);
+
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  --shadow-lift: 0 18px 40px -18px rgba(30, 58, 138, 0.45), 0 4px 12px -6px rgba(15, 23, 42, 0.2);
+}
+
+.dark {
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 30px -18px rgba(0, 0, 0, 0.8);
+  --shadow-lift: 0 22px 50px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes em-fade-up {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes em-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes em-pop {
+  0%   { opacity: 0; transform: scale(0.82); }
+  60%  { opacity: 1; transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes em-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-12px) rotate(1.5deg); }
+}
+@keyframes em-float-slow {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50%      { transform: translateY(-18px) translateX(8px); }
+}
+@keyframes em-spin-slow { to { transform: rotate(360deg); } }
+@keyframes em-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes em-grow-bar {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+@keyframes em-draw { to { stroke-dashoffset: 0; } }
+@keyframes em-ring {
+  0%   { transform: scale(0.9); opacity: 0.7; }
+  70%  { transform: scale(1.45); opacity: 0; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes em-gradient-x {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@keyframes em-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes em-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes em-orbit {
+  from { transform: rotate(0deg) translateX(14px) rotate(0deg); }
+  to   { transform: rotate(360deg) translateX(14px) rotate(-360deg); }
+}
+@keyframes em-flip-in {
+  from { opacity: 0; transform: perspective(800px) rotateX(-18deg) translateY(10px); }
+  to   { opacity: 1; transform: perspective(800px) rotateX(0) translateY(0); }
+}
+@keyframes em-sheen {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+/* ---------- Animation utilities ---------- */
+.animate-fade-up { animation: em-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-fade-in { animation: em-fade-in 0.45s ease-out both; }
+.animate-pop { animation: em-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-float { animation: em-float 6s ease-in-out infinite; }
+.animate-float-slow { animation: em-float-slow 11s ease-in-out infinite; }
+.animate-spin-slow { animation: em-spin-slow 18s linear infinite; }
+.animate-bob { animation: em-bob 2.4s ease-in-out infinite; }
+.animate-flip-in { animation: em-flip-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-gradient-x {
+  background-size: 220% 220%;
+  animation: em-gradient-x 9s ease infinite;
+}
+.animate-marquee { animation: em-marquee 26s linear infinite; }
+
+.delay-75 { animation-delay: 75ms; }
+.delay-100 { animation-delay: 100ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* Scroll-reveal (JS toggles .is-visible) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible { opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* ---------- Depth / 3D ---------- */
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+  will-change: transform;
+}
+.card-3d:hover { box-shadow: var(--shadow-lift); }
+.card-3d .card-3d-layer { transform: translateZ(34px); }
+
+.shadow-soft { box-shadow: var(--shadow-soft); }
+.shadow-lift { box-shadow: var(--shadow-lift); }
+
+.glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Sheen sweep used on hero cards and buttons */
+.sheen { position: relative; overflow: hidden; }
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.sheen:hover::after { opacity: 1; animation: em-sheen 0.9s ease; }
+
+/* Subtle blueprint grid for hero surfaces */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 46px 46px;
+}
+
+/* Pulsing status dot */
+.live-dot { position: relative; }
+.live-dot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.45;
+  animation: em-ring 2s ease-out infinite;
+}
+
+/* Animated gradient text */
+.text-gradient {
+  background: var(--grad-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-gold {
+  background: var(--grad-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Skeleton shimmer for loading states */
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--muted) 90%, transparent) 25%,
+    color-mix(in srgb, var(--muted) 55%, transparent) 37%,
+    color-mix(in srgb, var(--muted) 90%, transparent) 63%
+  );
+  background-size: 400% 100%;
+  animation: em-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Staggered grid entry */
+.stagger > * { animation: em-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(7) { animation-delay: 360ms; }
+.stagger > *:nth-child(8) { animation-delay: 420ms; }
+.stagger > *:nth-child(9) { animation-delay: 480ms; }
+.stagger > *:nth-child(10) { animation-delay: 540ms; }
+.stagger > *:nth-child(11) { animation-delay: 600ms; }
+.stagger > *:nth-child(12) { animation-delay: 660ms; }
+
+/* Horizontal scroll region with faded edges */
+.scroll-fade {
+  mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+}
+
+/* Print: hide app chrome, keep report cards / broadsheets clean */
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: #fff !important; }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    break-inside: avoid;
+    page-break-after: always;
+  }
+  @page { size: A4; margin: 12mm; }
+  @page landscape { size: A4 landscape; }
+}
+.print-only { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

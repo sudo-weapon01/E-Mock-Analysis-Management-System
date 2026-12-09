@@ -17,21 +17,57 @@ React Hook Form + Zod · TanStack Table · SheetJS · Dexie · Serwist PWA · Vi
 
 ## 1. Features (build status)
 
-| Phase | Module                                                                                                                                                                                                          | Status |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1     | Project setup, schema + RLS helpers, Supabase Auth (roles/school/suspended redirects), password rules, login rate limiting, forced first-login password change, security headers, seed, app layout with sidebar | ✅     |
-| 2     | Super Admin area (overview, schools CRUD, suspend/activate, audit log, mandatory 2FA)                                                                                                                           | 🔜     |
-| 3     | New-school setup wizard + full Settings                                                                                                                                                                         | 🔜     |
-| 4     | Students module (photos, Excel import, promotion)                                                                                                                                                               | 🔜     |
-| 5     | Score entry grid with paper components + computation engine                                                                                                                                                     | 🔜     |
-| 6     | Score approval workflow, deadlines, notifications                                                                                                                                                               | 🔜     |
-| 7     | Broadsheet (screen/PDF/Excel) + Rankings                                                                                                                                                                        | 🔜     |
-| 8     | Report cards (PDF, bulk) + QR verification                                                                                                                                                                      | 🔜     |
-| 9     | Dashboard (charts, checklist, announcements)                                                                                                                                                                    | 🔜     |
-| 10–14 | Analysis, Performance, Analytics, support mode, offline/PWA, final pass                                                                                                                                         | 🔜     |
+| Phase | Module | Status |
+| ----- | ------ | ------ |
+| 1 | Project setup, schema + RLS helpers, Supabase Auth (roles/school/suspended redirects), password rules, login rate limiting, forced first-login password change, security headers, seed, app layout with sidebar | ✅ |
+| 5 | **Computation engine** — weighted totals, paper components, grading scales, aggregates, raw-score totals, competition ranking (1224), descriptive statistics, grade distribution | ✅ |
+| 5 | **Score entry grid** (`/results`) — live totals/grades/positions while typing, debounced auto-save, absent toggle, approved sheets locked | ✅ |
+| 7 | **Broadsheet** (`/broadsheet`) — students × subjects with grades, aggregate, position, summary rows, CSV export, A4 landscape print | ✅ |
+| 7 | **Rankings** (`/rankings`) — aggregate, raw-score, per-subject and per-class rankings with proper tie handling | ✅ |
+| 8 | **Report cards** (`/report-cards`) — print-ready cards with photo, subject table, aggregate, position, both remarks, stamp/signature area, QR block | ✅ |
+| 9 | **Dashboard** — KPI cards, subject bar chart, grade donut, performance trend, attainment bands, top performers | ✅ |
+| 10 | **Results & grades analysis** (`/analysis`) — per-subject mean/median/SD/high/low, pass rates, gender comparison, grade × subject matrix, at-risk list | ✅ |
+| 11 | **Subject teacher performance** (`/performance`) — teacher scorecards, strongest/weakest/most-improved, gender-gap analysis, subject × assessment matrix | ✅ |
+| 12 | **Predictive & tracking analytics** (`/analytics`) — cohort trend, most improved, at-risk watchlist, linear-regression projections with confidence, per-student drill-down | ✅ |
+| 14 | **Visual system** — colour palette, 3D tilt cards, scroll reveals, count-ups, animated SVG charts, loading skeletons, print styles. Public preview at `/showcase` | ✅ |
+| 2 | Super Admin area: overview is live; schools CRUD, suspend/activate UI, announcements, audit-log viewer pending | 🟡 |
+| 3 | New-school setup wizard + full Settings (school profile + security are live) | 🟡 |
+| 4 | Students module UI: data model, photo bucket and RLS are live; import/promotion screens pending | 🟡 |
+| 6 | Score approval workflow (sheet states exist; submit/review UI pending) | 🟡 |
+| 13 | Offline/PWA caching, Excel import/export, native Windows build | 🔜 |
 
-Modules from later phases currently render an honest "ships in Phase N" empty state;
-navigation, guards and the full data model are already live.
+### Data source: live rows or labelled demo data
+
+Every analysis screen reads `lib/data/results.ts`, which loads the signed-in
+school's real Supabase rows. If that school has **no students or no scores yet**
+it falls back to `lib/demo/dataset.ts` — a deterministic dataset (5 classes,
+~150 students, 9 subjects, 3 assessments) so the modules are explorable
+immediately. Demo pages are badged **"Demo data"** and never write to the
+database. `lib/data/results-demo.ts` serves the same data to the public
+`/showcase` page, which needs no login.
+
+### Computation guarantees
+
+`lib/computation/engine.ts` is pure and unit-tested (`tests/unit/computation.test.ts`):
+
+- **Total** = class score × weight% + exam score × weight% (school-configurable, default 30/70).
+- **Grade** from the school's `grading_scales`, falling back to the Ghana 1–9 default.
+- **Aggregate** = sum of core grades + best *N* electives (lower is better).
+- **Positions** use competition ranking, so ties share a place and the next value skips.
+- Server actions recompute every derived column from raw marks, so a tampered
+  client cannot persist an inflated grade.
+
+### Design system quick reference
+
+| Token | Where |
+| ----- | ----- |
+| Gradients (`--grad-brand/gold/mint/sunset/aurora/night`) | `app/globals.css`, used by `PageHeader` |
+| Grade palette `--grade-1…9` | `app/globals.css`, `components/charts/palette.ts` |
+| Animations (`em-fade-up`, `em-grow-bar`, `em-draw`, `em-pop`, `em-float`, `em-shimmer`, …) | `app/globals.css` — all disabled under `prefers-reduced-motion` |
+| 3D cards | `components/motion/tilt-card.tsx` |
+| Scroll reveal / count-up | `components/motion/reveal.tsx`, `components/motion/count-up.tsx` |
+| Charts (no chart library) | `components/charts/*` — hand-built animated SVG |
+| Loading states | `components/ui/loading.tsx` + per-route `loading.tsx` |
 
 ---
 
