@@ -32,6 +32,7 @@ export const SUPER_ADMIN_PREFIX = "/super-admin" as const;
 export const PUBLIC_PATH_PREFIXES = [
   "/login",
   "/verify",
+  "/showcase",
   "/privacy",
   "/terms",
   "/suspended",

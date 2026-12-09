@@ -2,12 +2,16 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { requireSession } from "@/lib/auth/guards";
+import { issueGateCookie } from "@/lib/auth/session-cookie";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { profile, school } = await requireSession();
+
+  // Refresh the short-lived gate cookie used by score-writing server actions.
+  await issueGateCookie();
 
   if (profile.role === "SUPER_ADMIN") redirect("/super-admin");
   if (!school) redirect("/login");
