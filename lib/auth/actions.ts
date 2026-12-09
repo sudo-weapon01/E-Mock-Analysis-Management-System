@@ -61,7 +61,17 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   if (error) {
     // Count the failure against this account+IP.
     rateLimit({ key, limit: LOGIN_MAX_FAILURES, windowMs: LOGIN_WINDOW_MS, lockMs: LOGIN_LOCK_MS });
-    return { error: "Invalid email or password." };
+
+    if (error.code === "email_not_confirmed") {
+      return {
+        error:
+          "Your email address is not confirmed yet. Ask your school administrator to confirm it.",
+      };
+    }
+    if (error.code === "over_request_rate_limit" || error.status === 429) {
+      return { error: "Too many sign-in attempts. Please wait a minute and try again." };
+    }
+    return { error: "Incorrect email or password." };
   }
 
   resetRateLimit(key);
@@ -74,9 +84,39 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     .eq("id", userId)
     .single<Database["public"]["Tables"]["profiles"]["Row"]>();
 
-  if (!profile || !profile.is_active) {
+  if (!profile) {
     await supabase.auth.signOut();
-    return { error: "This account has been deactivated. Please contact support." };
+    return {
+      error: "Your account is not linked to a school profile. Contact your school administrator.",
+    };
+  }
+
+  if (!profile.is_active) {
+    await supabase.auth.signOut();
+    return {
+      error: "Account suspended. This account has been deactivated — contact your school administrator.",
+    };
+  }
+
+  // School-level suspension blocks every school user (Section 8A).
+  let setupIncomplete = false;
+  if (profile.school_id) {
+    const { data: school } = await admin
+      .from("schools")
+      .select("status, suspension_reason, setup_completed_at")
+      .eq("id", profile.school_id)
+      .single<{ status: string; suspension_reason: string | null; setup_completed_at: string | null }>();
+
+    setupIncomplete = Boolean(school) && school?.setup_completed_at === null;
+
+    if (school && school.status !== "ACTIVE") {
+      await supabase.auth.signOut();
+      return {
+        error: school.suspension_reason
+          ? `Account suspended. Your school's access is on hold: ${school.suspension_reason}`
+          : "Account suspended. Your school's access is on hold — contact the platform administrator.",
+      };
+    }
   }
 
   // Super Admin: challenge TOTP when a factor is enrolled (Section 8A/Phase 2
@@ -96,14 +136,112 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     redirect("/change-password");
   }
 
-  redirect(profile.role === "SUPER_ADMIN" ? "/super-admin" : "/dashboard");
+  if (profile.role === "SUPER_ADMIN") {
+    redirect("/super-admin");
+  }
+
+  // A newly created school lands on the setup checklist until it is finished.
+  redirect(setupIncomplete && profile.role === "ADMIN" ? "/setup" : "/dashboard");
+}
+
+export interface ForgotPasswordState {
+  error: string | null;
+  sent?: boolean;
+}
+
+/**
+ * Sends a password-recovery email (Section 8A). The response is deliberately
+ * generic so the form cannot be used to discover which emails exist.
+ */
+export async function forgotPassword(
+  _prev: ForgotPasswordState,
+  formData: FormData,
+): Promise<ForgotPasswordState> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Enter a valid email address." };
+  }
+
+  const headerStore = await headers();
+  const ip =
+    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headerStore.get("x-real-ip") ||
+    "unknown-ip";
+
+  const limit = rateLimit({
+    key: `forgot:${ip}`,
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+    lockMs: 15 * 60 * 1000,
+  });
+  if (!limit.allowed) {
+    return {
+      error: `Too many reset requests. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minute(s).`,
+    };
+  }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${appUrl}/auth/callback?next=/reset-password`,
+  });
+
+  // Rate limits or a missing SMTP configuration are real errors worth showing.
+  if (error && !/user not found/i.test(error.message)) {
+    return { error: "Could not send the reset email right now. Contact your administrator." };
+  }
+
+  return { error: null, sent: true };
+}
+
+export interface ResetPasswordState {
+  error: string | null;
+}
+
+/** Completes a password reset from the recovery link (requires a session). */
+export async function resetPassword(
+  _prev: ResetPasswordState,
+  formData: FormData,
+): Promise<ResetPasswordState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+
+  const check = checkPassword(password);
+  if (!check.valid) {
+    return { error: check.errors.join(" ") };
+  }
+  if (password !== confirm) {
+    return { error: "Passwords do not match." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    return { error: "This reset link has expired. Request a new one." };
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { error: error.message || "Could not update the password. Try again." };
+  }
+
+  const admin = createAdminClient();
+  await admin.from("profiles").update({ must_change_password: false }).eq("id", user.id);
+
+  await supabase.auth.signOut();
+  redirect("/login?notice=password-reset");
 }
 
 /** Sign out and clear the session (sidebar logout button). */
 export async function logout(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/login?notice=signed-out");
 }
 
 export interface ChangePasswordState {

@@ -6,8 +6,12 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 type RowBase = { id: string; created_at: string; updated_at: string };
-type NewRow<T extends RowBase> = Omit<T, "id" | "created_at" | "updated_at"> &
-  Partial<Pick<T, "id" | "created_at" | "updated_at">>;
+/**
+ * Insert type: every column is optional except the ones the database cannot
+ * fill in itself (no default and NOT NULL) — the same rule `supabase gen
+ * types` applies.
+ */
+type InsertOf<T extends { id: string }, Required extends keyof T> = Partial<T> & Pick<T, Required>;
 type Patch<T> = Partial<T>;
 
 export type School = RowBase & {
@@ -230,9 +234,9 @@ export type AuditLog = {
   created_at: string;
 };
 
-type Table<T extends RowBase> = {
+type Table<T extends { id: string }, Required extends keyof T = never> = {
   Row: T;
-  Insert: NewRow<T>;
+  Insert: InsertOf<T, Required>;
   Update: Patch<T>;
   Relationships: [];
 };
@@ -240,41 +244,43 @@ type Table<T extends RowBase> = {
 export type Database = {
   public: {
     Tables: {
-      schools: Table<School>;
-      profiles: {
-        Row: Profile;
-        Insert: Omit<Profile, "created_at" | "updated_at"> &
-          Partial<Pick<Profile, "created_at" | "updated_at">>;
-        Update: Patch<Profile>;
-        Relationships: [];
-      };
-      academic_years: Table<AcademicYear>;
-      terms: Table<Term>;
-      classes: Table<ClassRow>;
-      subjects: Table<Subject>;
-      class_subjects: Table<ClassSubject>;
-      students: Table<Student>;
-      assessments: Table<Assessment>;
-      paper_components: Table<PaperComponent>;
-      score_sheets: Table<ScoreSheet>;
-      scores: Table<Score>;
-      report_meta: Table<ReportMeta>;
-      report_verifications: Table<ReportVerification>;
-      grading_scales: Table<GradingScale>;
-      remark_templates: Table<RemarkTemplate>;
-      announcements: Table<Announcement>;
-      announcement_dismissals: {
-        Row: AnnouncementDismissal;
-        Insert: Omit<AnnouncementDismissal, "id" | "created_at"> &
-          Partial<Pick<AnnouncementDismissal, "id" | "created_at">>;
+      schools: Table<School, "name">;
+      profiles: Table<Profile, "id">;
+      academic_years: Table<AcademicYear, "school_id" | "name">;
+      terms: Table<Term, "school_id" | "academic_year_id" | "name">;
+      classes: Table<ClassRow, "school_id" | "name" | "level">;
+      subjects: Table<Subject, "school_id" | "name">;
+      class_subjects: Table<ClassSubject, "school_id" | "class_id" | "subject_id">;
+      students: Table<
+        Student,
+        "school_id" | "student_id" | "first_name" | "last_name" | "gender"
+      >;
+      assessments: Table<Assessment, "school_id" | "term_id" | "type" | "name">;
+      paper_components: Table<
+        PaperComponent,
+        "school_id" | "assessment_id" | "subject_id" | "name" | "max_mark"
+      >;
+      score_sheets: Table<
+        ScoreSheet,
+        "school_id" | "assessment_id" | "class_id" | "subject_id"
+      >;
+      scores: Table<Score, "school_id" | "student_id" | "subject_id" | "assessment_id">;
+      report_meta: Table<ReportMeta, "school_id" | "student_id" | "assessment_id">;
+      report_verifications: Table<
+        ReportVerification,
+        "school_id" | "student_id" | "assessment_id" | "verification_code" | "snapshot"
+      >;
+      grading_scales: Table<
+        GradingScale,
+        "school_id" | "min_score" | "max_score" | "grade" | "remark"
+      >;
+      remark_templates: Table<RemarkTemplate, "school_id" | "scope" | "remark">;
+      announcements: Table<Announcement, "title" | "body">;
+      announcement_dismissals: Omit<Table<AnnouncementDismissal, "user_id" | "announcement_id">, "Update"> & {
         Update: never;
-        Relationships: [];
       };
-      audit_logs: {
-        Row: AuditLog;
-        Insert: Omit<AuditLog, "id" | "created_at"> & Partial<Pick<AuditLog, "id" | "created_at">>;
+      audit_logs: Omit<Table<AuditLog, "action" | "entity">, "Update"> & {
         Update: never; // append-only
-        Relationships: [];
       };
     };
     Views: Record<string, never>;

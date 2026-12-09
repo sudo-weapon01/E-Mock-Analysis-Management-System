@@ -1,16 +1,22 @@
 /**
- * Demo seed script (run with the service role key):
+ * Demo seed (npm run seed) — needs NEXT_PUBLIC_SUPABASE_URL and
+ * SUPABASE_SERVICE_ROLE_KEY in .env.local (or in the shell).
  *
- *   1. supabase db reset          -- applies migrations + supabase/seed.sql
- *   2. npm run seed               -- this script
+ * Creates everything the demo needs in one run:
+ *   1. demo school data  (scripts/seed-data.ts): 2 schools, academic year,
+ *      terms, classes, subjects, 240 students, assessments, score sheets,
+ *      scores with grades and positions, report meta, verification codes,
+ *      grading scales, remark templates, announcement
+ *   2. auth users        Super Admin + 2 schools × 10 staff
+ *   3. teacher links     class teachers & subject teachers
+ *   4. storage assets    logo, signature, stamp, student photos
  *
- * Creates the demo auth users (Super Admin + 2 schools × 10 staff), links
- * class/subject teachers, uploads placeholder photos to Storage and fills in
- * head teacher details. Idempotent: safe to re-run.
+ * Idempotent: safe to re-run, existing rows are kept.
  */
 import { createClient } from "@supabase/supabase-js";
 import { deflateSync } from "node:zlib";
 import type { Database } from "../lib/supabase/database.types";
+import { seedDemoData } from "./seed-data";
 
 // ---------------------------------------------------------------------------
 // Config
@@ -139,6 +145,8 @@ async function ensureUser(
 // Main
 // ---------------------------------------------------------------------------
 async function main() {
+  await seedDemoData(db);
+
   console.log("→ Seeding demo users…");
 
   // Super Admin (2FA enrolment is enforced by the app in Phase 2)
@@ -299,10 +307,20 @@ async function main() {
     after: { note: "Demo users and storage assets created by scripts/seed.ts" },
   });
 
-  console.log("\n✔ Seed complete.");
-  console.log("  Super Admin : " + SUPER_ADMIN_EMAIL + " / " + SUPER_ADMIN_PASSWORD);
-  console.log("  School admin: admin@gloryjhs.edu.gh / " + STAFF_PASSWORD);
-  console.log("  Teachers    : <name>@<school>.edu.gh / " + STAFF_PASSWORD);
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  console.log("\n──────────────────────────────────────────────────────────");
+  console.log(" ✔ Seed complete — demo logins (" + appUrl + "/login)");
+  console.log("──────────────────────────────────────────────────────────");
+  console.log(" SUPER ADMIN   " + SUPER_ADMIN_EMAIL + "  /  " + SUPER_ADMIN_PASSWORD);
+  console.log("               → lands on /super-admin");
+  console.log(" GLORY JHS     admin@gloryjhs.edu.gh  /  " + STAFF_PASSWORD);
+  console.log(" HOPE ACADEMY  admin@hopejhs.edu.gh   /  " + STAFF_PASSWORD);
+  console.log(" TEACHERS      yaw.mensah@gloryjhs.edu.gh (class teacher)");
+  console.log("               esi.boateng4@gloryjhs.edu.gh (subject teacher)");
+  console.log("               password: " + STAFF_PASSWORD);
+  console.log(" VERIFY CODES  GLRYM2026A, GLRYM2026B (valid) · GLRYM2026X (revoked)");
+  console.log("               → " + appUrl + "/verify");
+  console.log("──────────────────────────────────────────────────────────\n");
 }
 
 main().catch((err) => {
