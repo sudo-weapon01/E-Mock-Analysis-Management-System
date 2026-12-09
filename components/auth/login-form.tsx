@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Eye,
@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,14 +42,25 @@ const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string 
  * layer adds: gradient focus rings, an animated submit button with a progress
  * sweep, a shake on error and a scroll-reveal entrance.
  */
+export interface DemoAccountHint {
+  email: string;
+  password: string;
+  label: string;
+  description: string;
+}
+
 export function LoginForm({
   notice = null,
   email = "",
+  demoAccounts = null,
 }: {
   notice?: LoginNotice;
   email?: string;
+  /** When present, the form is running in preview mode with no database. */
+  demoAccounts?: DemoAccountHint[] | null;
 }) {
   const [state, formAction, pending] = useActionState(login, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const banner = notice ? NOTICES[notice] : null;
@@ -60,6 +72,47 @@ export function LoginForm({
         aria-hidden
         className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-blue-500/15 via-violet-500/10 to-emerald-400/15 blur-2xl"
       />
+
+      {demoAccounts?.length ? (
+        <div className="mb-4 animate-fade-up rounded-2xl border border-amber-300/70 bg-amber-50/90 p-3.5 text-xs shadow-soft backdrop-blur dark:border-amber-900 dark:bg-amber-950/50">
+          <p className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
+            <Sparkles className="h-3.5 w-3.5" />
+            Preview mode — no database connected
+          </p>
+          <p className="mt-1 leading-relaxed text-amber-800/90 dark:text-amber-200/80">
+            Sign in with any demo account below. You will see the full app running on sample data.
+          </p>
+          <div className="mt-2.5 space-y-1.5">
+            {demoAccounts.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => {
+                  const form = formRef.current;
+                  const emailInput = form?.elements.namedItem("email") as HTMLInputElement | null;
+                  const passwordInput = form?.elements.namedItem("password") as HTMLInputElement | null;
+                  if (emailInput) emailInput.value = account.email;
+                  if (passwordInput) passwordInput.value = account.password;
+                  emailInput?.focus();
+                }}
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-amber-300/70 bg-white/70 px-2.5 py-1.5 text-left transition-colors hover:border-amber-500 hover:bg-white dark:border-amber-900 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-amber-950 dark:text-amber-100">
+                    {account.label}
+                  </span>
+                  <span className="block truncate font-mono text-[10px] text-amber-800/80 dark:text-amber-200/70">
+                    {account.email} · {account.password}
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                  Use
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="animate-fade-up overflow-hidden rounded-3xl border bg-card/95 shadow-lift backdrop-blur">
         {/* Top accent bar */}
@@ -86,6 +139,7 @@ export function LoginForm({
           ) : null}
 
           <form
+            ref={formRef}
             action={formAction}
             className={cn("space-y-5", state.error && "animate-[em-shake_.4s_ease]")}
             noValidate={false}

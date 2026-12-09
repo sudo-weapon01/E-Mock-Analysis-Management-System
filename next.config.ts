@@ -33,7 +33,22 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * Preview mode makes the app usable without a reachable Supabase project by
+ * signing in against a local demo cookie (see lib/demo/preview.ts). It is
+ * opt-in via EMOCK_PREVIEW_MODE, and forced off in production regardless.
+ *
+ * Defaulting it to "on" in development means the sandbox preview keeps working
+ * even though .env.local is not preserved between sessions.
+ */
+const previewMode = process.env.NODE_ENV === "production"
+  ? "false"
+  : (process.env.EMOCK_PREVIEW_MODE ?? "true");
+
 const nextConfig: NextConfig = {
+  env: {
+    EMOCK_PREVIEW_MODE: previewMode,
+  },
   poweredByHeader: false,
   // The preview host proxies dev requests from a different origin.
   allowedDevOrigins: ["*.e2b.app", "*.arena.ai", "localhost:3000"],

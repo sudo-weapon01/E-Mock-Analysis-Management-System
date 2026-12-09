@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { FinishSetupButton } from "@/components/setup/finish-setup-button";
+import { getPreviewAccount } from "@/lib/demo/session";
 
 export const metadata: Metadata = { title: "School setup" };
 export const dynamic = "force-dynamic";
@@ -28,7 +29,17 @@ export default async function SetupPage() {
   if (!school) redirect("/super-admin");
 
   const supabase = await createClient();
-  const counts = await Promise.all([
+  const preview = await getPreviewAccount();
+  const counts = preview
+    ? [
+        { count: 5 },
+        { count: 9 },
+        { count: 135 },
+        { count: 6 },
+        { count: 9 },
+        { count: 1 },
+      ]
+    : await Promise.all([
     supabase.from("classes").select("id", { count: "exact", head: true }).eq("school_id", school.id),
     supabase.from("subjects").select("id", { count: "exact", head: true }).eq("school_id", school.id),
     supabase.from("students").select("id", { count: "exact", head: true }).eq("school_id", school.id),
@@ -43,7 +54,7 @@ export default async function SetupPage() {
       .select("id", { count: "exact", head: true })
       .eq("school_id", school.id)
       .eq("is_current", true),
-  ]);
+    ]);
 
   const [classes, subjects, students, teachers, scales, terms] = counts.map((result) => result.count ?? 0);
 
