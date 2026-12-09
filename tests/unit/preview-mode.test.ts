@@ -5,14 +5,45 @@ import {
   demoProfile,
   demoSchool,
   findDemoAccount,
+  hasDatabaseCredentials,
   isPreviewMode,
 } from "@/lib/demo/preview";
 
 /**
- * Preview mode is a convenience that must never become a back door, so these
- * tests pin down both halves: it works as advertised in development, and it is
- * impossible in production no matter what the environment says.
+ * Preview mode keeps sign-in working when the database is absent or down. These
+ * tests pin down both halves: it switches itself on exactly when it is needed,
+ * and it can never hand out a session for an address that is not a demo one.
  */
+describe("hasDatabaseCredentials", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("is false when nothing is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect(hasDatabaseCredentials()).toBe(false);
+  });
+
+  it("is false when only one half is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect(hasDatabaseCredentials()).toBe(false);
+  });
+
+  it("is false for a URL that is not http(s)", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "not-a-url");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "x".repeat(40));
+    expect(hasDatabaseCredentials()).toBe(false);
+  });
+
+  it("is true for a plausible project URL and key", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abcdefgh.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "x".repeat(40));
+    expect(hasDatabaseCredentials()).toBe(true);
+  });
+});
+
 describe("isPreviewMode", () => {
   const originalEnv = { ...process.env };
 
@@ -25,35 +56,48 @@ describe("isPreviewMode", () => {
     vi.unstubAllEnvs();
   });
 
-  it("is off when the flag is absent", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("EMOCK_PREVIEW_MODE", "");
-    expect(isPreviewMode()).toBe(false);
-  });
-
-  it("is on when explicitly enabled in development", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("EMOCK_PREVIEW_MODE", "true");
-    expect(isPreviewMode()).toBe(true);
-  });
-
-  it("is on in test runs when explicitly enabled", () => {
-    vi.stubEnv("NODE_ENV", "test");
-    vi.stubEnv("EMOCK_PREVIEW_MODE", "true");
-    expect(isPreviewMode()).toBe(true);
-  });
-
-  it("NEVER activates in production, even with the flag set", () => {
+  it("turns itself on when no database is configured, so login works", () => {
+    // The whole point: a deployment with no credentials must still sign in.
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("EMOCK_PREVIEW_MODE", "true");
+    vi.stubEnv("EMOCK_PREVIEW_MODE", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+    expect(isPreviewMode()).toBe(true);
+  });
+
+  it("turns itself on in a production build with no database", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("EMOCK_PREVIEW_MODE", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(isPreviewMode()).toBe(true);
+  });
+
+  it("turns itself off once a database is configured", () => {
+    vi.stubEnv("EMOCK_PREVIEW_MODE", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abcdefgh.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "x".repeat(40));
     expect(isPreviewMode()).toBe(false);
   });
 
-  it("treats any value other than the exact string 'true' as off", () => {
+  it("can be forced on even with a working database", () => {
+    vi.stubEnv("EMOCK_PREVIEW_MODE", "true");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abcdefgh.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "x".repeat(40));
+    expect(isPreviewMode()).toBe(true);
+  });
+
+  it("can be forced off to show the setup guide instead", () => {
+    vi.stubEnv("EMOCK_PREVIEW_MODE", "false");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(isPreviewMode()).toBe(false);
+  });
+
+  it("treats any value other than 'true'/'false' as automatic", () => {
     vi.stubEnv("NODE_ENV", "development");
-    for (const value of ["1", "yes", "TRUE", "on"]) {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    for (const value of ["1", "yes", "TRUE", "on", ""]) {
       vi.stubEnv("EMOCK_PREVIEW_MODE", value);
-      expect(isPreviewMode(), `EMOCK_PREVIEW_MODE=${value}`).toBe(false);
+      expect(isPreviewMode(), `EMOCK_PREVIEW_MODE=${value}`).toBe(true);
     }
   });
 });

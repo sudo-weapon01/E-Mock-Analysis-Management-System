@@ -23,7 +23,12 @@ import { cn } from "@/lib/utils";
 
 const initialState: LoginState = { error: null };
 
-export type LoginNotice = "password-changed" | "password-reset" | "signed-out" | null;
+export type LoginNotice =
+  | "password-changed"
+  | "password-reset"
+  | "signed-out"
+  | "unavailable"
+  | null;
 
 const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string }> = {
   "password-changed": { title: "Password updated", body: "Sign in with your new password." },
@@ -32,6 +37,10 @@ const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string 
     body: "Your password has been changed. Sign in to continue.",
   },
   "signed-out": { title: "Signed out", body: "You have been signed out securely." },
+  unavailable: {
+    title: "Database unavailable",
+    body: "The database could not be reached, so your session could not be checked. Sign in again, or use a demo account below to keep working.",
+  },
 };
 
 /**

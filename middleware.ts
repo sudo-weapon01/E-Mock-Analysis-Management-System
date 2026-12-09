@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { resolveRouteAccess } from "@/lib/auth/route-access";
-import { DEMO_ACCOUNTS, findDemoAccount, isPreviewMode } from "@/lib/demo/preview";
+import { findDemoAccount } from "@/lib/demo/preview";
 
 /**
  * Edge middleware: refreshes the Supabase cookie session, then enforces
@@ -12,11 +12,11 @@ export async function middleware(request: NextRequest) {
   const { supabaseResponse, supabase, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  // ---- Preview mode -------------------------------------------------------
-  // When no database is reachable, a signed demo cookie stands in for the
-  // Supabase session. We only need to confirm the cookie names a known demo
-  // account; the real signature check happens in the Node runtime (lib/demo).
-  if (!user && isPreviewMode()) {
+  // ---- Preview / demo session ---------------------------------------------
+  // When there is no usable Supabase session, a signed demo cookie stands in
+  // for it. We only need to confirm the cookie names a known demo account; the
+  // real signature check happens in the Node runtime (lib/demo/session.ts).
+  if (!user) {
     const cookie = request.cookies.get("emock_preview")?.value;
     const body = cookie?.split(".")[0];
     let email: string | null = null;
@@ -64,7 +64,6 @@ export async function middleware(request: NextRequest) {
       url.search = "";
       return Response.redirect(url);
     }
-    void DEMO_ACCOUNTS;
     return supabaseResponse;
   }
 

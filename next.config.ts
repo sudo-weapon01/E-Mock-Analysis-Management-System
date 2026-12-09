@@ -34,20 +34,14 @@ const securityHeaders = [
 ];
 
 /**
- * Preview mode makes the app usable without a reachable Supabase project by
- * signing in against a local demo cookie (see lib/demo/preview.ts). It is
- * opt-in via EMOCK_PREVIEW_MODE, and forced off in production regardless.
- *
- * Defaulting it to "on" in development means the sandbox preview keeps working
- * even though .env.local is not preserved between sessions.
+ * Preview mode keeps sign-in working when there is no database (see
+ * lib/demo/preview.ts). `EMOCK_PREVIEW_MODE` is passed through untouched so a
+ * deployment can force it either way; when it is unset the decision is made
+ * automatically from whether Supabase credentials exist.
  */
-const previewMode = process.env.NODE_ENV === "production"
-  ? "false"
-  : (process.env.EMOCK_PREVIEW_MODE ?? "true");
-
 const nextConfig: NextConfig = {
   env: {
-    EMOCK_PREVIEW_MODE: previewMode,
+    EMOCK_PREVIEW_MODE: process.env.EMOCK_PREVIEW_MODE ?? "",
   },
   poweredByHeader: false,
   // The preview host proxies dev requests from a different origin.

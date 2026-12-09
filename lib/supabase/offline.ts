@@ -1,5 +1,3 @@
-import { isPreviewMode } from "@/lib/demo/preview";
-
 /**
  * Offline stand-in for the Supabase client, used only in preview mode.
  *
@@ -11,7 +9,8 @@ import { isPreviewMode } from "@/lib/demo/preview";
  *
  * It is deliberately inert: `insert`/`update`/`delete` never write anything.
  * Every method returns the same awaitable chain so existing code works
- * unchanged, and it can never run in production (see isPreviewMode()).
+ * unchanged. It is only handed out when the environment is incomplete, so a
+ * missing variable degrades the app instead of breaking it.
  */
 
 interface EmptyResult {
@@ -88,18 +87,15 @@ export interface OfflineClient {
 }
 
 export function createOfflineClient(): OfflineClient {
-  if (!isPreviewMode()) {
-    // Belt and braces: never hand this out outside preview mode.
-    throw new Error("createOfflineClient() called outside preview mode");
-  }
-
   const auth = {
     getUser: async () => ({ data: { user: null }, error: null }),
     getSession: async () => ({ data: { session: null }, error: null }),
     signOut: async () => ({ error: null }),
     signInWithPassword: async () => ({
       data: { user: null, session: null },
-      error: { message: "No database is connected in preview mode." },
+      // status 0 is the sentinel callers use for "the database did not answer",
+      // which keeps this apart from a genuine wrong-password response.
+      error: { status: 0, message: "No database is connected." },
     }),
     exchangeCodeForSession: async () => ({ data: {}, error: null }),
     verifyOtp: async () => ({ data: {}, error: null }),

@@ -14,12 +14,11 @@
  *   - the guards read that cookie and return a synthetic profile + school
  *   - pages render the same deterministic demo dataset used elsewhere
  *
- * Preview mode is OFF by default and never activates in production. It is only
- * trusted when both of these hold:
- *
- *   `EMOCK_PREVIEW_MODE === "true"`  AND  `NODE_ENV !== "production"`
- *
- * so a production deployment can never be logged into with a demo account.
+ * It activates automatically when no database credentials are configured, and
+ * can be forced either way with `EMOCK_PREVIEW_MODE`. Trust never rests on the
+ * flag, though: a demo session is only honoured when its cookie carries a valid
+ * HMAC signature (see `lib/demo/session.ts`), and demo accounts can only ever
+ * reach demo data.
  */
 import type { Profile, School } from "@/lib/supabase/database.types";
 
@@ -65,9 +64,34 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   },
 ];
 
+/** True when real Supabase credentials are present. */
+export function hasDatabaseCredentials(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return false;
+  return /^https?:\/\//.test(url) && key.length > 20;
+}
+
+/**
+ * Preview mode: the app is used with a signed demo cookie instead of the
+ * database.
+ *
+ * It is **automatic** whenever the database is not configured, because that is
+ * exactly when sign-in would otherwise be impossible — a sandbox preview, a
+ * Vercel deployment without environment variables, or a project whose
+ * credentials were never wired up. Login must work in the front end in all of
+ * those cases.
+ *
+ * `EMOCK_PREVIEW_MODE` overrides the decision when a human wants to be certain:
+ *
+ *   "true"  force it on  (demo the app even with a working database)
+ *   "false" force it off (a missing database shows the setup guide instead)
+ */
 export function isPreviewMode(): boolean {
-  if (process.env.NODE_ENV === "production") return false;
-  return process.env.EMOCK_PREVIEW_MODE === "true";
+  const flag = process.env.EMOCK_PREVIEW_MODE;
+  if (flag === "false") return false;
+  if (flag === "true") return true;
+  return !hasDatabaseCredentials();
 }
 
 export function findDemoAccount(email: string): DemoAccount | null {

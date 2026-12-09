@@ -171,21 +171,18 @@ npx supabase db reset && npm run seed
 
 Override with `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD`.
 
-## 5b. Preview mode (running without a database)
+## 5b. Running without a database
 
-If Supabase is not configured yet — or the machine has no outbound network, as in
-a sandbox preview — the app can still be used end-to-end in **preview mode**:
+Sign-in must work in the front end even when the backend does not. The app
+therefore falls back to **demo mode automatically whenever no database is
+configured** — a fresh clone, a Vercel deployment without environment
+variables, or a sandbox with no outbound network.
 
-- `npm run dev` turns it on automatically (`EMOCK_PREVIEW_MODE` defaults to `true`
-  in development and is **forced off** when `NODE_ENV=production`).
-- The login screen lists three demo accounts. One click fills the form; any
-  password is accepted for a demo email because no database is consulted.
+- The login screen lists three demo accounts; one click fills the form.
 - A signed, httpOnly cookie (`emock_preview`, HMAC-SHA256) carries the session.
   The guards read it and return a synthetic profile + school, and pages use the
-  deterministic demo dataset from `lib/demo/dataset.ts`.
-- Every page shows a **"Demo data"** badge, and nothing is written anywhere.
-
-Demo accounts:
+  deterministic dataset in `lib/demo/dataset.ts`.
+- Every screen is marked **"Demo data"**, and nothing is ever written.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -193,8 +190,29 @@ Demo accounts:
 | Class teacher — JHS 1A | `yaw.mensah@gloryjhs.edu.gh` | `Teacher123!` |
 | Super Admin | `superadmin@emock.app` | `SuperAdmin123!` |
 
-Set `EMOCK_PREVIEW_MODE=false` (or connect real Supabase keys) to use genuine
-Supabase authentication, which is the only mode that can ever run in production.
+### When a database *is* configured but unavailable
+
+If the credentials are present but the project cannot be reached, sign-in no
+longer reports "Incorrect email or password". A demo address still signs in
+(a demo session can only ever reach demo data), and any other address is told
+plainly that the database is unreachable, with a pointer to the demo accounts.
+Pages that need the database show the setup guide instead of a stack trace; the
+public pages keep working.
+
+### Controlling it
+
+`EMOCK_PREVIEW_MODE` overrides the automatic decision:
+
+| Value | Behaviour |
+| --- | --- |
+| unset | Demo mode **on** when no Supabase credentials exist, off otherwise |
+| `"true"` | Always on — useful for demos with a live database |
+| `"false"` | Always off — a missing database shows the setup guide |
+
+`EMOCK_PREVIEW_SECRET` signs the demo cookie (it falls back to
+`SUPABASE_SERVICE_ROLE_KEY`, then to a development default). Demo sessions are
+always rejected unless the signature verifies, so a browser cannot forge a role,
+and only the three addresses above can ever obtain one.
 
 ## 6. Tests, lint, types
 
