@@ -29,17 +29,22 @@ export default async function LoginPage({
     ? (params.notice as LoginNotice)
     : null;
 
-  // Without a database, surface the demo accounts and let the user sign in with
-  // one click: sign-in must work in the front end even when the backend does
-  // not. The list is empty when a real database is configured.
-  const demoAccounts = isPreviewMode()
-    ? DEMO_ACCOUNTS.map(({ email: demoEmail, password, label, description }) => ({
-        email: demoEmail,
-        password,
-        label,
-        description,
-      }))
-    : null;
+  // The demo accounts are always offered, because sign-in must never be a dead
+  // end — whether the database is missing, unreachable, or simply has not been
+  // seeded with these users yet. They are clearly labelled as demo data.
+  const demoAccounts = DEMO_ACCOUNTS.map(({ email: demoEmail, password, label, description }) => ({
+    email: demoEmail,
+    password,
+    label,
+    description,
+  }));
 
-  return <LoginForm notice={notice} email={params.email ?? ""} demoAccounts={demoAccounts} />;
+  return (
+    <LoginForm
+      notice={notice}
+      email={params.email ?? ""}
+      demoAccounts={demoAccounts}
+      demoMode={isPreviewMode()}
+    />
+  );
 }

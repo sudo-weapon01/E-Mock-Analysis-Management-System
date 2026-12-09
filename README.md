@@ -190,6 +190,20 @@ variables, or a sandbox with no outbound network.
 | Class teacher — JHS 1A | `yaw.mensah@gloryjhs.edu.gh` | `Teacher123!` |
 | Super Admin | `superadmin@emock.app` | `SuperAdmin123!` |
 
+### Required environment variables
+
+Only two values are needed to connect a database:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+```
+
+`NEXT_PUBLIC_APP_URL` (absolute links) and `SUPABASE_SERVICE_ROLE_KEY`
+(privileged operations only) are **optional for sign-in**. Their absence never
+switches the app into demo mode and never blocks authentication — a deployment
+with just the two required values signs in normally.
+
 ### When a database *is* configured but unavailable
 
 If the credentials are present but the project cannot be reached, sign-in no
