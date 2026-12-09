@@ -145,11 +145,32 @@ describe("demo accounts", () => {
     expect(authenticateDemo(DEMO_ACCOUNTS[0].email, "")).toBeNull();
   });
 
-  it("accepts a demo email with any password", () => {
-    const account = DEMO_ACCOUNTS[0];
-    expect(authenticateDemo(account.email, "a-totally-different-password")?.email).toBe(
-      account.email,
-    );
+  it("accepts the published password for each account", () => {
+    for (const account of DEMO_ACCOUNTS) {
+      expect(authenticateDemo(account.email, account.password)?.email, account.email).toBe(
+        account.email,
+      );
+    }
+  });
+
+  it("REJECTS a wrong password, so the error is honest", () => {
+    // Regression: the address alone used to be enough, which meant a mistyped
+    // password silently signed you in — and anyone could claim Super Admin.
+    for (const account of DEMO_ACCOUNTS) {
+      expect(authenticateDemo(account.email, "wrong-password"), account.email).toBeNull();
+    }
+  });
+
+  it("is case-sensitive about the password", () => {
+    const account = DEMO_ACCOUNTS[2];
+    expect(authenticateDemo(account.email, account.password.toUpperCase())).toBeNull();
+    expect(authenticateDemo(account.email, account.password)?.email).toBe(account.email);
+  });
+
+  it("accepts the Super Admin credentials exactly as published", () => {
+    const account = authenticateDemo("superadmin@emock.app", "SuperAdmin123!");
+    expect(account?.role).toBe("SUPER_ADMIN");
+    expect(account?.fullName).toBeTruthy();
   });
 });
 

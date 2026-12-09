@@ -62,11 +62,14 @@ export function LoginForm({
   notice = null,
   email = "",
   demoAccounts = null,
+  demoMode = false,
 }: {
   notice?: LoginNotice;
   email?: string;
-  /** When present, the form is running in preview mode with no database. */
+  /** Always offered: the app must never be a dead end without a database. */
   demoAccounts?: DemoAccountHint[] | null;
+  /** True when no database is configured at all (rather than merely unusable). */
+  demoMode?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const formRef = useRef<HTMLFormElement>(null);
@@ -86,10 +89,12 @@ export function LoginForm({
         <div className="mb-4 animate-fade-up rounded-2xl border border-amber-300/70 bg-amber-50/90 p-3.5 text-xs shadow-soft backdrop-blur dark:border-amber-900 dark:bg-amber-950/50">
           <p className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
             <Sparkles className="h-3.5 w-3.5" />
-            Preview mode — no database connected
+            {demoMode ? "Preview mode — no database connected" : "Demo accounts"}
           </p>
           <p className="mt-1 leading-relaxed text-amber-800/90 dark:text-amber-200/80">
-            Sign in with any demo account below. You will see the full app running on sample data.
+            {demoMode
+              ? "Sign in with any demo account below. You will see the full app running on sample data."
+              : "These accounts always work, even if the database is not reachable or has not been seeded. You will see sample data."}
           </p>
           <div className="mt-2.5 space-y-1.5">
             {demoAccounts.map((account) => (

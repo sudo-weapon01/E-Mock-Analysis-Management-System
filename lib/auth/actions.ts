@@ -30,17 +30,33 @@ export interface LoginState {
  * the address is a demo account, let the user in anyway so the front end stays
  * usable while the backend is down.
  */
-async function databaseUnreachable(email: string): Promise<LoginState> {
-  // A demo address is enough: there is no database to check a password against,
-  // and a demo session only ever reaches demo data.
-  const demo = findDemoAccount(email);
+async function databaseUnreachable(
+  email: string,
+  password: string,
+  reason: "offline" | "unseeded" = "offline",
+): Promise<LoginState> {
+  // No database means there is nothing else to check the password against, so
+  // the published demo password stands in. A wrong password is reported as
+  // wrong rather than silently accepted.
+  const demo = authenticateDemo(email, password);
   if (demo) {
     await setPreviewSession(demo.email);
     redirect(demo.role === "SUPER_ADMIN" ? "/super-admin" : "/dashboard");
   }
+  if (findDemoAccount(email)) {
+    return {
+      error:
+        "That password does not match the demo account. Use the one shown beside it below, or click Use to fill the form for you.",
+    };
+  }
+
   return {
     error:
-      "The database is not reachable right now. Sign in with one of the demo accounts listed below the form to keep working.",
+      reason === "unseeded"
+        ? // The database answered, and refused: the account simply is not there
+          // (usually a project that has not been seeded yet).
+          "That account was not accepted by the database. If this is a fresh install, sign in with a demo account below — or run the seed script to create your staff accounts."
+        : "The database is not reachable right now. Sign in with one of the demo accounts listed below the form to keep working.",
   };
 }
 
@@ -69,8 +85,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     const demo = authenticateDemo(email, password);
     if (!demo) {
       return {
-        error:
-          "That account is not available in preview mode. Use one of the demo accounts listed below the form.",
+        error: findDemoAccount(email)
+          ? "That password does not match the demo account. Use the one shown beside it below, or click Use to fill the form for you."
+          : "That account is not available in demo mode. Use one of the demo accounts listed below the form.",
       };
     }
     await setPreviewSession(demo.email);
@@ -105,12 +122,12 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     data = result.data;
     error = result.error;
   } catch {
-    return databaseUnreachable(email);
+    return databaseUnreachable(email, password);
   }
 
   if (error) {
     if (error.status === 0 || /fetch failed|network|ENOTFOUND|ECONNREFUSED/i.test(error.message ?? "")) {
-      return databaseUnreachable(email);
+      return databaseUnreachable(email, password);
     }
 
     // Count the failure against this account+IP.
@@ -124,6 +141,17 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     }
     if (error.code === "over_request_rate_limit" || error.status === 429) {
       return { error: "Too many sign-in attempts. Please wait a minute and try again." };
+    }
+    // A demo address is only "incorrect" when its password is wrong — never
+    // because the configured database happens to lack that user. Reported as an
+    // "unknown account" reason so the message does not blame the network.
+    if (findDemoAccount(email)) {
+      return authenticateDemo(email, password)
+        ? databaseUnreachable(email, password, "unseeded")
+        : {
+            error:
+              "That password does not match the demo account. Use the one shown beside it below, or click Use to fill the form for you.",
+          };
     }
     return { error: "Incorrect email or password." };
   }

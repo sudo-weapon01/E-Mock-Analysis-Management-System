@@ -99,11 +99,18 @@ export function findDemoAccount(email: string): DemoAccount | null {
   return DEMO_ACCOUNTS.find((account) => account.email === normalised) ?? null;
 }
 
-/** Any password is accepted in preview mode, but the email must be a demo one. */
+/**
+ * Matches a demo account on email **and** password.
+ *
+ * The address alone used to be enough, which meant a mistyped password still
+ * "worked" — worse, it meant anyone could sign in as the platform owner just by
+ * knowing the email. The password in DEMO_ACCOUNTS is published on the login
+ * screen, so requiring it costs nothing and makes a rejected password honest.
+ */
 export function authenticateDemo(email: string, password: string): DemoAccount | null {
   const account = findDemoAccount(email);
   if (!account || !password) return null;
-  return account;
+  return account.password === password ? account : null;
 }
 
 const DEMO_SCHOOL_ID = "demo-school-0000-0000-000000000001";
