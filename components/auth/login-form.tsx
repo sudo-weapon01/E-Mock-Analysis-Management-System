@@ -2,35 +2,44 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  LogIn,
+  Mail,
+  Lock,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Spinner } from "@/components/ui/loading";
 import { login, type LoginState } from "@/lib/auth/actions";
+import { cn } from "@/lib/utils";
 
 const initialState: LoginState = { error: null };
 
 export type LoginNotice = "password-changed" | "password-reset" | "signed-out" | null;
 
 const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string }> = {
-  "password-changed": {
-    title: "Password updated",
-    body: "Sign in with your new password.",
-  },
+  "password-changed": { title: "Password updated", body: "Sign in with your new password." },
   "password-reset": {
     title: "Password reset",
     body: "Your password has been changed. Sign in to continue.",
   },
-  "signed-out": {
-    title: "Signed out",
-    body: "You have been signed out securely.",
-  },
+  "signed-out": { title: "Signed out", body: "You have been signed out securely." },
 };
 
 /**
- * Login form. Rendered inside the server page (no useSearchParams/Suspense) so
- * the inputs are part of the server-rendered HTML and work before hydration.
+ * Login form.
+ *
+ * Rendered inside the server page (no useSearchParams/Suspense) so the inputs
+ * are part of the server-rendered HTML and work before hydration. The visual
+ * layer adds: gradient focus rings, an animated submit button with a progress
+ * sweep, a shake on error and a scroll-reveal entrance.
  */
 export function LoginForm({
   notice = null,
@@ -41,103 +50,176 @@ export function LoginForm({
 }) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const banner = notice ? NOTICES[notice] : null;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Sign in</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Use the account created by your school administrator.
-        </p>
-      </div>
+    <div className="relative">
+      {/* soft glow behind the card for depth */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-blue-500/15 via-violet-500/10 to-emerald-400/15 blur-2xl"
+      />
 
-      {banner ? (
-        <Alert variant="success" className="mb-4">
-          <AlertTitle>{banner.title}</AlertTitle>
-          <AlertDescription>{banner.body}</AlertDescription>
-        </Alert>
-      ) : null}
+      <div className="animate-fade-up overflow-hidden rounded-3xl border bg-card/95 shadow-lift backdrop-blur">
+        {/* Top accent bar */}
+        <div className="h-1 bg-gradient-to-r from-blue-600 via-violet-500 to-emerald-400" />
 
-      <form action={formAction} className="space-y-5" noValidate={false}>
-        <div className="space-y-2">
-          <Label htmlFor="email">Email address</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            defaultValue={email}
-            placeholder="teacher@school.edu.gh"
-            aria-describedby="email-help"
-          />
-          <p id="email-help" className="text-xs text-muted-foreground">
-            The email your school administrator registered for you.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Link
-              href="/forgot-password"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              Forgot password?
-            </Link>
+        <div className="p-6 sm:p-8">
+          {/* Heading */}
+          <div className="mb-6">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-900 to-violet-700 text-white shadow-md animate-pop">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Welcome back</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Sign in to your school&apos;s workspace to continue.
+            </p>
           </div>
-          <div className="relative">
-            <Input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              required
-              placeholder="••••••••"
-              className="pr-11"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
+
+          {banner ? (
+            <Alert variant="success" className="mb-5 animate-fade-in">
+              <CheckCircle2 className="h-4 w-4" />
+              <AlertTitle>{banner.title}</AlertTitle>
+              <AlertDescription>{banner.body}</AlertDescription>
+            </Alert>
+          ) : null}
+
+          <form
+            action={formAction}
+            className={cn("space-y-5", state.error && "animate-[em-shake_.4s_ease]")}
+            noValidate={false}
+          >
+            {/* Email */}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Email address
+              </Label>
+              <div className="group relative">
+                <Mail
+                  aria-hidden
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
+                />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  defaultValue={email}
+                  placeholder="teacher@school.edu.gh"
+                  aria-describedby="email-help"
+                  className="h-11 pl-10 transition-shadow focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]"
+                />
+              </div>
+              <p id="email-help" className="text-[11px] text-muted-foreground">
+                The email your school administrator registered for you.
+              </p>
+            </div>
+
+            {/* Password */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Password
+                </Label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="group relative">
+                <Lock
+                  aria-hidden
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
+                />
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  placeholder="••••••••"
+                  onKeyUp={(e) =>
+                    setCapsLock(e.getModifierState ? e.getModifierState("CapsLock") : false)
+                  }
+                  onBlur={() => setCapsLock(false)}
+                  aria-describedby={capsLock ? "caps-warning" : undefined}
+                  className="h-11 pl-10 pr-11 transition-shadow focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                </button>
+              </div>
+              {capsLock ? (
+                <p id="caps-warning" className="flex items-center gap-1 text-[11px] font-medium text-amber-600 animate-fade-in">
+                  <AlertCircle className="h-3 w-3" /> Caps Lock is on
+                </p>
+              ) : null}
+            </div>
+
+            {state.error ? (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Sign-in failed</AlertTitle>
+                <AlertDescription>{state.error}</AlertDescription>
+              </Alert>
+            ) : null}
+
+            <Button
+              type="submit"
+              size="lg"
+              className="sheen group relative w-full overflow-hidden"
+              disabled={pending}
             >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" aria-hidden />
+              {pending ? (
+                <>
+                  <Spinner size={16} /> Signing you in…
+                </>
               ) : (
-                <Eye className="h-4 w-4" aria-hidden />
+                <>
+                  Sign in
+                  <LogIn className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </>
               )}
-            </button>
+              {pending ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-white/70"
+                  style={{ animation: "em-progress 1.4s ease-in-out infinite" }}
+                />
+              ) : null}
+            </Button>
+          </form>
+
+          <div className="mt-6 space-y-3 border-t pt-5">
+            <p className="text-center text-xs text-muted-foreground">
+              Staff accounts are created by your school administrator.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+              <Link href="/verify" className="font-medium text-primary underline-offset-4 hover:underline">
+                Verify a report card
+              </Link>
+              <span className="text-muted-foreground/40">•</span>
+              <Link href="/" className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                Back to home
+              </Link>
+            </div>
           </div>
         </div>
-
-        {state.error ? (
-          <Alert variant="destructive">
-            <AlertTitle>Sign-in failed</AlertTitle>
-            <AlertDescription>{state.error}</AlertDescription>
-          </Alert>
-        ) : null}
-
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
-          {pending ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          ) : (
-            <LogIn className="h-4 w-4" aria-hidden />
-          )}
-          {pending ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
-
-      <div className="mt-6 space-y-2 border-t border-border pt-5 text-center text-sm text-muted-foreground">
-        <p>
-          Staff accounts are created by your school administrator.{" "}
-          <Link href="/verify" className="font-medium text-primary hover:underline">
-            Verify a report card
-          </Link>
-        </p>
       </div>
+
+      <p className="mt-5 text-center text-[11px] text-muted-foreground">
+        Protected by role-based access, rate limiting and optional two-factor authentication.
+      </p>
     </div>
   );
 }

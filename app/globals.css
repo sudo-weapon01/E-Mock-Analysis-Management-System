@@ -343,3 +343,49 @@
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Landing / auth extras ---------- */
+@keyframes em-shake {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-6px); }
+  30%      { transform: translateX(5px); }
+  45%      { transform: translateX(-4px); }
+  60%      { transform: translateX(3px); }
+  80%      { transform: translateX(-2px); }
+}
+@keyframes em-progress {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes em-marquee-x {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.animate-shake { animation: em-shake 0.4s ease; }
+
+/* Card that lifts on hover with a coloured edge glow */
+.lift-on-hover {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+}
+.lift-on-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Aurora backdrop used by the auth brand panel */
+.aurora-bg {
+  background:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(96, 165, 250, 0.55), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 20%, rgba(139, 92, 246, 0.5), transparent 60%),
+    radial-gradient(ellipse 65% 55% at 70% 90%, rgba(16, 185, 129, 0.35), transparent 60%),
+    linear-gradient(160deg, #0b1220 0%, #14235c 45%, #1e3a8a 100%);
+}
+
+/* Horizontal logo / trust marquee */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: em-marquee-x 32s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
