@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Profile, ProfileRole, School } from "@/lib/supabase/database.types";
 import { demoProfile, demoSchool } from "@/lib/demo/preview";
 import { getPreviewAccount } from "@/lib/demo/session";
+import { getEnvErrors } from "@/lib/env";
 
 export interface SessionContext {
   userId: string;
@@ -30,24 +31,56 @@ export async function requireSession(): Promise<SessionContext> {
 
   const supabase = await createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // No session exists at all when the environment is incomplete, so fall back
+  // to the demo cookie: sign-in must work in the front end even when the
+  // backend does not.
+  if (getEnvErrors().length > 0) {
+    const demo = await getPreviewAccount();
+    if (demo) {
+      return {
+        userId: demoProfile(demo).id,
+        profile: demoProfile(demo),
+        school: demo.role === "SUPER_ADMIN" ? null : demoSchool(),
+      };
+    }
+    redirect("/login");
+  }
+
+  // A configured-but-unreachable database throws here rather than returning an
+  // empty session. That must surface as "try again / use a demo account", never
+  // as a 500 and never as "you are signed out".
+  let user: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"];
+  try {
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    redirect("/login?error=unavailable");
+  }
 
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  let profile: Profile | null = null;
+  try {
+    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+    profile = data;
+  } catch {
+    redirect("/login?error=unavailable");
+  }
 
   if (!profile || !profile.is_active) redirect("/suspended");
 
   let school: School | null = null;
   if (profile.school_id) {
-    const { data } = await supabase
-      .from("schools")
-      .select("*")
-      .eq("id", profile.school_id)
-      .single();
-    school = data;
+    try {
+      const { data } = await supabase
+        .from("schools")
+        .select("*")
+        .eq("id", profile.school_id)
+        .single();
+      school = data;
+    } catch {
+      redirect("/login?error=unavailable");
+    }
     if (school && school.status === "SUSPENDED") redirect("/suspended");
   }
 

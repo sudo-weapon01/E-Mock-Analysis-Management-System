@@ -7,7 +7,12 @@ export const metadata: Metadata = {
   description: "Sign in to your school's E-Mock Analysis workspace.",
 };
 
-const ALLOWED_NOTICES: LoginNotice[] = ["password-changed", "password-reset", "signed-out"];
+const ALLOWED_NOTICES: LoginNotice[] = [
+  "password-changed",
+  "password-reset",
+  "signed-out",
+  "unavailable",
+];
 
 /**
  * Server Component: the notice comes from `searchParams` (not useSearchParams)
@@ -24,8 +29,9 @@ export default async function LoginPage({
     ? (params.notice as LoginNotice)
     : null;
 
-  // In preview mode there is no database, so surface the demo accounts and let
-  // the user sign in with one click. Production never reaches this branch.
+  // Without a database, surface the demo accounts and let the user sign in with
+  // one click: sign-in must work in the front end even when the backend does
+  // not. The list is empty when a real database is configured.
   const demoAccounts = isPreviewMode()
     ? DEMO_ACCOUNTS.map(({ email: demoEmail, password, label, description }) => ({
         email: demoEmail,

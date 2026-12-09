@@ -2,7 +2,6 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { Database } from "@/lib/supabase/database.types";
 import { requirePublicEnv, getEnvErrors } from "@/lib/env";
-import { isPreviewMode } from "@/lib/demo/preview";
 import { createOfflineClient } from "@/lib/supabase/offline";
 
 /**
@@ -11,9 +10,12 @@ import { createOfflineClient } from "@/lib/supabase/offline";
  * you need the service role key (never expose it to the browser).
  */
 export async function createClient() {
-  // Preview mode has no database by definition: hand back an inert client so
-  // pages render their demo state instead of throwing on missing env vars.
-  if (isPreviewMode() && getEnvErrors().length > 0) {
+  // A misconfigured environment must never throw its way out of a page or a
+  // server action: that is how a missing variable turns into a 500 on the login
+  // screen. Hand back an inert client instead, so callers can degrade. The
+  // public pages stay usable, and the authenticated layouts show the setup
+  // guide rather than a stack trace.
+  if (getEnvErrors().length > 0) {
     return createOfflineClient() as unknown as ReturnType<typeof createServerClient<Database>>;
   }
 

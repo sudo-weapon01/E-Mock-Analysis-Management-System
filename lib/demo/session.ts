@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { findDemoAccount, isPreviewMode, type DemoAccount } from "@/lib/demo/preview";
+import { findDemoAccount, type DemoAccount } from "@/lib/demo/preview";
 
 /**
  * Signed preview-mode session cookie.
@@ -75,11 +75,14 @@ export async function clearPreviewSession(): Promise<void> {
 }
 
 /**
- * Returns the signed-in demo account, or null. Always null unless preview mode
- * is enabled *and* the cookie carries a valid signature.
+ * Returns the signed-in demo account, or null.
+ *
+ * Trust rests on the HMAC signature, not on the mode flag: a session issued
+ * while the database was unavailable must keep working after it is restored,
+ * and it can only ever resolve to a demo account with demo data. Whether a
+ * demo session may be *issued* is what `isPreviewMode()` governs.
  */
 export async function getPreviewAccount(): Promise<DemoAccount | null> {
-  if (!isPreviewMode()) return null;
   const store = await cookies();
   const payload = decode(store.get(COOKIE)?.value);
   if (!payload) return null;
@@ -88,7 +91,6 @@ export async function getPreviewAccount(): Promise<DemoAccount | null> {
 
 /** Cheap check the middleware can use on the edge (no node:crypto there). */
 export async function hasPreviewCookie(): Promise<boolean> {
-  if (!isPreviewMode()) return false;
   const store = await cookies();
   return Boolean(store.get(COOKIE)?.value);
 }

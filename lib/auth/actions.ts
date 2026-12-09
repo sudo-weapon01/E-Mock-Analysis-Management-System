@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkPassword } from "@/lib/security/password";
 import { rateLimit, resetRateLimit } from "@/lib/security/rate-limit";
 import type { Database } from "@/lib/supabase/database.types";
-import { authenticateDemo, isPreviewMode } from "@/lib/demo/preview";
+import { authenticateDemo, findDemoAccount, isPreviewMode } from "@/lib/demo/preview";
 import { setPreviewSession, clearPreviewSession } from "@/lib/demo/session";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
@@ -25,6 +25,25 @@ export interface LoginState {
  * Email + password sign-in with rate limiting (Section 8A):
  * 5 failed attempts per 15 minutes per account+IP → 15-minute lockout.
  */
+/**
+ * The database is configured but not answering. Surface that honestly, and if
+ * the address is a demo account, let the user in anyway so the front end stays
+ * usable while the backend is down.
+ */
+async function databaseUnreachable(email: string): Promise<LoginState> {
+  // A demo address is enough: there is no database to check a password against,
+  // and a demo session only ever reaches demo data.
+  const demo = findDemoAccount(email);
+  if (demo) {
+    await setPreviewSession(demo.email);
+    redirect(demo.role === "SUPER_ADMIN" ? "/super-admin" : "/dashboard");
+  }
+  return {
+    error:
+      "The database is not reachable right now. Sign in with one of the demo accounts listed below the form to keep working.",
+  };
+}
+
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const email = String(formData.get("email") ?? "")
     .trim()
@@ -74,9 +93,26 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+  // A configured-but-unreachable database must never be reported as a wrong
+  // password. Supabase throws on a network failure rather than returning an
+  // error, so both shapes are handled.
+  let data: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>["data"];
+  let error: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>["error"];
+
+  try {
+    const result = await supabase.auth.signInWithPassword({ email, password });
+    data = result.data;
+    error = result.error;
+  } catch {
+    return databaseUnreachable(email);
+  }
 
   if (error) {
+    if (error.status === 0 || /fetch failed|network|ENOTFOUND|ECONNREFUSED/i.test(error.message ?? "")) {
+      return databaseUnreachable(email);
+    }
+
     // Count the failure against this account+IP.
     rateLimit({ key, limit: LOGIN_MAX_FAILURES, windowMs: LOGIN_WINDOW_MS, lockMs: LOGIN_LOCK_MS });
 
@@ -93,6 +129,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   resetRateLimit(key);
+
+  if (!data?.user) {
+    return { error: "Sign-in did not return a session. Please try again." };
+  }
 
   const userId = data.user.id;
   const admin = createAdminClient();
