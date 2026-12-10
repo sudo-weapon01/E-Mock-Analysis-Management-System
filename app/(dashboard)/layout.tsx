@@ -42,6 +42,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         title={school.name}
         subtitle={school.motto ?? "Better Analysis… Brighter Future!"}
         termBadge={termBadge}
+        role={profile.role}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar

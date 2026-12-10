@@ -24,17 +24,17 @@ React Hook Form + Zod · TanStack Table · SheetJS · Dexie · Serwist PWA · Vi
 | 5 | **Score entry grid** (`/results`) — live totals/grades/positions while typing, debounced auto-save, absent toggle, approved sheets locked | ✅ |
 | 7 | **Broadsheet** (`/broadsheet`) — students × subjects with grades, aggregate, position, summary rows, CSV export, A4 landscape print | ✅ |
 | 7 | **Rankings** (`/rankings`) — aggregate, raw-score, per-subject and per-class rankings with proper tie handling | ✅ |
-| 8 | **Report cards** (`/report-cards`) — print-ready cards with photo, subject table, aggregate, position, both remarks, stamp/signature area, QR block | ✅ |
+| 8 | **Report cards** (`/report-cards`) — on-screen cards *and* real PDFs generated server-side with `@react-pdf/renderer` (`/report-cards/pdf`, one card or a whole class), featuring photo, subject table, aggregate, position, both remarks, signature, stamp and a verification QR. Codes are issued/revoked from the card footer; `/verify/<CODE>` checks the frozen snapshot | ✅ |
 | 9 | **Dashboard** — KPI cards, subject bar chart, grade donut, performance trend, attainment bands, top performers | ✅ |
 | 10 | **Results & grades analysis** (`/analysis`) — per-subject mean/median/SD/high/low, pass rates, gender comparison, grade × subject matrix, at-risk list | ✅ |
 | 11 | **Subject teacher performance** (`/performance`) — teacher scorecards, strongest/weakest/most-improved, gender-gap analysis, subject × assessment matrix | ✅ |
 | 12 | **Predictive & tracking analytics** (`/analytics`) — cohort trend, most improved, at-risk watchlist, linear-regression projections with confidence, per-student drill-down | ✅ |
 | 14 | **Visual system** — colour palette, 3D tilt cards, scroll reveals, count-ups, animated SVG charts, loading skeletons, print styles. Public preview at `/showcase` | ✅ |
-| 2 | Super Admin area: overview is live; schools CRUD, suspend/activate UI, announcements, audit-log viewer pending | 🟡 |
+| 2 | **Super Admin** area — overview KPIs, `/super-admin/schools` (create a school with its first admin, suspend/activate with a reason), `/super-admin/announcements` (broadcast or target schools, shown as dashboard banners), `/super-admin/audit-log` (filterable, paginated trail of every consequential action) | ✅ |
 | 3 | **Settings** (`/settings`) — school profile + branding uploads (logo, head teacher signature, stamp), academic years & terms, classes, subjects, teacher accounts, grading scale and the remark bank are all live. Setup checklist at `/setup` | ✅ |
 | 4 | **Students** (`/students`) — search/filter/paginate, add/edit/delete with passport photo upload to Storage, Excel import (with template download) and Excel export | ✅ |
-| 6 | Score approval workflow (sheet states exist; submit/review UI pending) | 🟡 |
-| 13 | **Offline score drafts** (localStorage queue, auto-sync when back online) + installable PWA (`/manifest.webmanifest`). Excel import/export live on `/students`. Native Windows build not offered — the PWA installs like an app | ✅ |
+| 6 | **Score approval workflow** — teacher submits a sheet, admin approves or returns it with a comment, approved sheets lock the grid; `/approvals` admin queue with per-sheet entered-vs-expected counts, and every transition is audited | ✅ |
+| 13 | **Offline-first shell + drafts** (localStorage score queue, auto-sync when back online), app-shell service worker (`public/sw.js`: visited pages readable offline, `/offline` fallback with the queued-marks summary), installable PWA (`/manifest.webmanifest`). Excel import/export live on `/students`. Native Windows build not offered — the PWA installs like an app | ✅ |
 
 ### Data source: live rows or labelled demo data
 

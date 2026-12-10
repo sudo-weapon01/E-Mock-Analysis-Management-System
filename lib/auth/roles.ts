@@ -40,4 +40,5 @@ export const PUBLIC_PATH_PREFIXES = [
   "/privacy",
   "/terms",
   "/suspended",
+  "/offline",
 ] as const;

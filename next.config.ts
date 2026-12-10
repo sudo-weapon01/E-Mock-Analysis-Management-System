@@ -49,10 +49,24 @@ const nextConfig: NextConfig = {
     // Supabase Storage buckets through signed URLs.
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
   },
+  // @react-pdf/renderer ships font/yoga assets that must stay outside the
+  // server bundle (recommended by the Next.js docs for Node-only libraries).
+  serverExternalPackages: ["@react-pdf/renderer"],
   // The preview host proxies dev requests from a different origin.
   allowedDevOrigins: ["*.e2b.app", "*.arena.ai", "localhost:3000"],
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        // The service worker must never be cached by the browser, otherwise a
+        // new deploy keeps serving the previous shell.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
   },
 };
 
