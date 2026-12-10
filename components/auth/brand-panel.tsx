@@ -9,16 +9,15 @@ const VALUE_BADGES = [
   { icon: Target, label: "Easy to Use" },
 ] as const;
 
-const TESTIMONIALS = [
-  {
-    quote: "What used to take two evenings on a spreadsheet now prints in minutes.",
-    who: "Head teacher, Glory JHS",
-  },
-  {
-    quote: "Parents scan the QR code and see the result instantly. No more phone calls.",
-    who: "Class teacher, Hope Academy",
-  },
-];
+/**
+ * No invented testimonials: this panel states verifiable facts about the
+ * product. Add a real, attributed quote here only with the school's consent.
+ */
+const SUPPORT = {
+  title: "Talk to a human",
+  body: "Setup help, training and data import are included with the licence.",
+  phone: "024 266 5367",
+} as const;
 
 /**
  * Left-hand brand panel for the split-screen auth pages.
@@ -29,7 +28,7 @@ const TESTIMONIALS = [
  */
 export function BrandPanel() {
   return (
-    <aside className="aurora-bg relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col xl:p-14">
+    <aside className="aurora-bg relative hidden overflow-y-auto p-10 text-white lg:flex lg:flex-col xl:p-14">
       {/* Blueprint grid */}
       <div aria-hidden className="grid-bg absolute inset-0 opacity-25" />
 
@@ -53,16 +52,16 @@ export function BrandPanel() {
         <Logo href="/" size="lg" invert />
       </div>
 
-      <div className="relative mt-auto space-y-7">
+      <div className="relative mt-auto space-y-8 pt-10">
         <div className="animate-fade-up" style={{ animationDelay: "80ms" }}>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold backdrop-blur">
-            <Sparkles className="h-3 w-3 text-amber-300" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold backdrop-blur">
+            <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden />
             Lifetime licence — no renewal
           </span>
-          <h2 className="mt-4 text-3xl font-bold leading-tight xl:text-4xl">
-            Better Analysis…
+          <h2 className="mt-5 text-3xl font-bold leading-tight xl:text-4xl">
+            Better analysis,
             <br />
-            <span className="text-gradient-gold">Brighter Future!</span>
+            <span className="text-gradient-gold">brighter future.</span>
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
             One platform for Mock &amp; SBA score entry, automatic grading, broadsheets, report cards
@@ -112,33 +111,34 @@ export function BrandPanel() {
           <div className="mt-2 grid grid-cols-3 gap-2 border-t border-white/10 pt-2 text-center">
             <div>
               <p className="text-base font-bold tabular-nums">84.2%</p>
-              <p className="text-[10px] uppercase tracking-wide text-white/50">Average</p>
+              <p className="text-xs text-white/70">Average</p>
             </div>
             <div>
               <p className="text-base font-bold tabular-nums">12</p>
-              <p className="text-[10px] uppercase tracking-wide text-white/50">Subjects</p>
+              <p className="text-xs text-white/70">Subjects</p>
             </div>
             <div>
               <p className="text-base font-bold tabular-nums">#3</p>
-              <p className="text-[10px] uppercase tracking-wide text-white/50">Class rank</p>
+              <p className="text-xs text-white/70">Class rank</p>
             </div>
           </div>
         </div>
 
-        {/* Rotating testimonial */}
-        <figure
-          className="max-w-md rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-white/70 backdrop-blur-sm"
+        {/* Support facts (no invented testimonial) */}
+        <div
+          className="flex max-w-md items-start gap-3 rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm"
           style={{ animationDelay: "460ms" }}
         >
-          <blockquote className="italic">&ldquo;{TESTIMONIALS[0].quote}&rdquo;</blockquote>
-          <figcaption className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold text-amber-200/90">
-            <ShieldCheck className="h-3 w-3" />
-            {TESTIMONIALS[0].who}
-          </figcaption>
-        </figure>
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" aria-hidden />
+          <div className="text-sm text-white/80">
+            <p className="font-semibold text-white">{SUPPORT.title}</p>
+            <p className="mt-0.5 leading-relaxed">{SUPPORT.body}</p>
+            <p className="mt-1 font-semibold text-amber-200">{SUPPORT.phone}</p>
+          </div>
+        </div>
       </div>
 
-      <p className="relative mt-8 text-xs text-white/45">
+      <p className="relative mt-8 text-xs text-white/65">
         © {new Date().getFullYear()} E-Mock Analysis &amp; Report Card Management System
       </p>
     </aside>

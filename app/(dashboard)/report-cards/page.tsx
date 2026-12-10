@@ -293,7 +293,7 @@ async function ReportCardsContent({
                 className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
               >
                 <span
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ background: ["#059669", "#10b981", "#22c55e", "#84cc16", "#eab308", "#f59e0b", "#f97316", "#ef4444", "#b91c1c"][band.grade - 1] }}
                 >
                   {band.grade}

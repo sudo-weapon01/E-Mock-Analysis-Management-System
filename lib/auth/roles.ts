@@ -28,6 +28,37 @@ export function isSuperAdminPath(pathname: string): boolean {
 /** Route prefixes only Super Admins may visit. */
 export const SUPER_ADMIN_PREFIX = "/super-admin" as const;
 
+/**
+ * Every route inside the signed-in application. Anything else that is not in
+ * `PUBLIC_PATH_PREFIXES` is an unknown address: middleware lets it through so
+ * Next renders the 404 page instead of bouncing the visitor to /login (which
+ * made every typo look like a broken sign-in).
+ */
+export const APP_PATH_PREFIXES = [
+  "/dashboard",
+  "/students",
+  "/results",
+  "/analysis",
+  "/analytics",
+  "/performance",
+  "/rankings",
+  "/broadsheet",
+  "/report-cards",
+  "/approvals",
+  "/settings",
+  "/help",
+  "/about",
+  "/setup",
+  "/change-password",
+  "/mfa",
+  SUPER_ADMIN_PREFIX,
+] as const;
+
+/** True for routes that exist and require a session. */
+export function isAppPath(pathname: string): boolean {
+  return APP_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 /** Routes reachable without a session. */
 export const PUBLIC_PATH_PREFIXES = [
   "/setup-error",

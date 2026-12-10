@@ -39,7 +39,9 @@ export function Reveal({
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      // Fire as soon as an element is a little inside the viewport; a higher
+      // threshold left tall grids blank until the user scrolled well past them.
+      { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

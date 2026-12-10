@@ -40,6 +40,23 @@ describe("resolveRouteAccess", () => {
     }
   });
 
+  it("lets unknown addresses through so Next renders a 404", () => {
+    for (const path of ["/no-such-page", "/foo/bar", "/dashbord"]) {
+      expect(resolveRouteAccess({ ...base, pathname: path, role: null }), path).toEqual({
+        action: "allow",
+      });
+    }
+  });
+
+  it("still protects every real app route", () => {
+    for (const path of ["/students", "/report-cards", "/super-admin/schools", "/settings"]) {
+      expect(resolveRouteAccess({ ...base, pathname: path, role: null }), path).toEqual({
+        action: "redirect",
+        to: "/login",
+      });
+    }
+  });
+
   it("redirects anonymous users on protected routes", () => {
     expect(resolveRouteAccess({ ...base, pathname: "/dashboard", role: null })).toEqual({
       action: "redirect",

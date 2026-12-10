@@ -565,7 +565,7 @@ export default async function DashboardPage() {
                     aria-hidden
                     className="absolute -right-6 -top-6 h-16 w-16 rounded-full bg-accent/20 blur-xl transition-transform group-hover:scale-125"
                   />
-                  <span className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-[10px] font-bold">
+                  <span className="inline-flex h-6 items-center rounded-full bg-muted px-2 text-xs font-bold">
                     #{index + 1}
                   </span>
                   <p className="mt-2 truncate text-sm font-semibold">{row.student.fullName}</p>
@@ -573,7 +573,7 @@ export default async function DashboardPage() {
                   <p className="mt-1 text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                     {row.average?.toFixed(1) ?? "—"}%
                   </p>
-                  <p className="text-[10px] text-muted-foreground">Aggregate {row.aggregate ?? "—"}</p>
+                  <p className="text-xs text-muted-foreground">Aggregate {row.aggregate ?? "—"}</p>
                 </div>
               ))}
             </div>
@@ -616,7 +616,7 @@ function HeroStat({
 }) {
   return (
     <div className={cn("relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br p-3 backdrop-blur", tone)}>
-      <p className="text-[10px] font-medium uppercase tracking-wider text-white/70">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-white/70">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums text-white animate-fade-up">{value}</p>
       <p className="truncate text-[11px] text-white/60">{caption}</p>
     </div>

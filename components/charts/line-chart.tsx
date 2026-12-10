@@ -41,7 +41,8 @@ export function LineChart({
   const [hover, setHover] = useState<number | null>(null);
 
   const width = 640;
-  const padding = { top: 16, right: 14, bottom: 26, left: 30 };
+  // right padding leaves room for the final tick label, bottom for the label band
+  const padding = { top: 16, right: 26, bottom: 30, left: 34 };
   const innerW = width - padding.left - padding.right;
   const innerH = height - padding.top - padding.bottom;
 
@@ -106,26 +107,26 @@ export function LineChart({
                 strokeDasharray="3 4"
               />
               <text
-                x={padding.left - 6}
-                y={y(t) + 3}
+                x={padding.left - 8}
+                y={y(t) + 4}
                 textAnchor="end"
                 className="fill-muted-foreground"
-                style={{ fontSize: 9 }}
+                style={{ fontSize: 11 }}
               >
                 {Math.round(t)}
               </text>
             </g>
           ))}
 
-          {/* X labels */}
+          {/* X labels — first/last anchored inward so nothing is clipped */}
           {labels.map((label, i) => (
             <text
               key={`${label}-${i}`}
               x={x(i)}
-              y={height - 8}
-              textAnchor="middle"
+              y={height - 9}
+              textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}
               className="fill-muted-foreground"
-              style={{ fontSize: 9.5 }}
+              style={{ fontSize: 11 }}
             >
               {label}
             </text>
@@ -241,7 +242,13 @@ export function LineChart({
         ) : null}
 
         {/* Invisible hover bands */}
-        <div className="absolute inset-0 flex" style={{ paddingLeft: "4.7%", paddingRight: "2.2%" }}>
+        <div
+          className="absolute inset-0 flex"
+          style={{
+            paddingLeft: `${(padding.left / width) * 100}%`,
+            paddingRight: `${(padding.right / width) * 100}%`,
+          }}
+        >
           {labels.map((label, i) => (
             <button
               key={`band-${label}-${i}`}

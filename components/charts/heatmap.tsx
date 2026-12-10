@@ -56,17 +56,24 @@ export function Heatmap({
 
   return (
     <div className={cn("overflow-x-auto scroll-fade", className)}>
-      <table className="w-full border-separate border-spacing-1 text-xs">
+      <table
+        className="w-full min-w-[520px] border-separate border-spacing-1 text-xs"
+        aria-label="Value matrix"
+      >
+        <caption className="sr-only">
+          {`${rows.length} rows by ${columns.length} columns (${columns.join(", ")}). `}
+          {rows.map((row) => `${row.label}: ${row.cells.map((v) => v ?? "no data").join(", ")}`).join(". ")}
+        </caption>
         <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-card text-left font-medium text-muted-foreground" />
+            <th className="sticky left-0 z-20 w-[92px] min-w-[92px] bg-card text-left text-[11px] font-medium text-muted-foreground" />
             {columns.map((col) => (
               <th
                 key={col}
-                className="whitespace-nowrap px-1 pb-1 text-center text-[10px] font-medium text-muted-foreground"
+                className="whitespace-nowrap px-1 pb-1 text-center text-[11px] font-medium text-muted-foreground"
                 title={col}
               >
-                <span className="block max-w-[64px] truncate">{col}</span>
+                <span className="mx-auto block max-w-[64px] truncate">{col}</span>
               </th>
             ))}
           </tr>
@@ -74,10 +81,10 @@ export function Heatmap({
         <tbody>
           {rows.map((row, r) => (
             <tr key={`${row.label}-${r}`}>
-              <th className="sticky left-0 z-10 max-w-[150px] truncate bg-card pr-2 text-left text-[11px] font-medium">
+              <th className="sticky left-0 z-10 w-[92px] min-w-[92px] truncate bg-card pr-2 text-left text-[11px] font-medium">
                 {row.label}
                 {row.sublabel ? (
-                  <span className="block text-[10px] font-normal text-muted-foreground">
+                  <span className="block text-[11px] font-normal text-muted-foreground">
                     {row.sublabel}
                   </span>
                 ) : null}
@@ -91,7 +98,7 @@ export function Heatmap({
                       onMouseEnter={() => setHover({ row: r, col: c })}
                       onMouseLeave={() => setHover(null)}
                       className={cn(
-                        "relative flex items-center justify-center rounded-md font-semibold tabular-nums transition-transform duration-150",
+                        "relative flex items-center justify-center rounded-md text-center font-semibold tabular-nums transition-transform duration-150",
                         compact ? "h-7 min-w-[38px]" : "h-9 min-w-[46px]",
                         isHover && "scale-105 ring-2 ring-ring ring-offset-1 ring-offset-card",
                         value === null && "bg-muted/60 text-muted-foreground/60",

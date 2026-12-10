@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { LoginForm, type LoginNotice } from "@/components/auth/login-form";
-import { DEMO_ACCOUNTS, isPreviewMode } from "@/lib/demo/preview";
 
 export const metadata: Metadata = {
-  title: "Sign in — E-Mock Analysis",
+  title: "Sign in",
   description: "Sign in to your school's E-Mock Analysis workspace.",
 };
 
@@ -29,22 +28,6 @@ export default async function LoginPage({
     ? (params.notice as LoginNotice)
     : null;
 
-  // The demo accounts are always offered, because sign-in must never be a dead
-  // end — whether the database is missing, unreachable, or simply has not been
-  // seeded with these users yet. They are clearly labelled as demo data.
-  const demoAccounts = DEMO_ACCOUNTS.map(({ email: demoEmail, password, label, description }) => ({
-    email: demoEmail,
-    password,
-    label,
-    description,
-  }));
-
-  return (
-    <LoginForm
-      notice={notice}
-      email={params.email ?? ""}
-      demoAccounts={demoAccounts}
-      demoMode={isPreviewMode()}
-    />
-  );
+  // Credentials are never rendered on a public screen (see LoginForm).
+  return <LoginForm notice={notice} email={params.email ?? ""} />;
 }

@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Sidebar
         variant="school"
         title={school.name}
-        subtitle={school.motto ?? "Better Analysis… Brighter Future!"}
+        subtitle={school.motto ?? "Better analysis, brighter future."}
         termBadge={termBadge}
         role={profile.role}
       />

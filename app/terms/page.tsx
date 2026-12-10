@@ -1,26 +1,25 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LegalPage } from "@/components/site/legal-page";
 
-export const metadata: Metadata = { title: "Terms of Use" };
+export const metadata: Metadata = {
+  title: "Terms of use",
+  description:
+    "The licence, account responsibilities, acceptable use and support terms that apply to E-Mock Analysis.",
+};
 
+/**
+ * NOTE (kept out of the rendered page on purpose): this document is a working
+ * draft and must be reviewed and approved by a qualified legal professional
+ * before launch.
+ */
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/" className="text-sm text-primary hover:underline">
-        ← Back to home
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold">Terms of Use</h1>
+    <LegalPage
+      title="Terms of use"
+      intro="The licence, account responsibilities and support terms that apply to your school."
+      updated="9 December 2026"
+    >
 
-      <Alert variant="warning" className="mt-6">
-        <AlertTitle>Placeholder — to be reviewed by a legal professional</AlertTitle>
-        <AlertDescription>
-          This document is a working draft. It must be reviewed and approved by a qualified legal
-          professional before launch.
-        </AlertDescription>
-      </Alert>
-
-      <article className="mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
         <section>
           <h2 className="mb-2 text-lg font-semibold text-foreground">1. Licence</h2>
           <p>
@@ -77,8 +76,11 @@ export default function TermsPage() {
           </h2>
           <p>
             The service is provided on a best-effort basis with offline score-entry support. Support
-            is available via the phone/WhatsApp contact on the About page. Planned maintenance is
-            announced in-app.
+            is available on {" "}
+            <a href="tel:+233242665367" className="font-medium text-primary hover:underline">
+              024 266 5367
+            </a>{" "}
+            (phone or WhatsApp). Planned maintenance is announced in-app.
           </p>
         </section>
 
@@ -98,7 +100,6 @@ export default function TermsPage() {
             the effective date constitutes acceptance.
           </p>
         </section>
-      </article>
-    </div>
+    </LegalPage>
   );
 }

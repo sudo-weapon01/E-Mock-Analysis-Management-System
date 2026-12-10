@@ -316,7 +316,7 @@ async function RankingsContent({
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center justify-between gap-2 text-sm">
                     <span className="truncate">{entry.subject.name}</span>
-                    <Badge variant={entry.subject.isCore ? "info" : "secondary"} className="shrink-0 text-[10px]">
+                    <Badge variant={entry.subject.isCore ? "info" : "secondary"} className="shrink-0 text-xs">
                       {entry.subject.isCore ? "Core" : "Elective"}
                     </Badge>
                   </CardTitle>
@@ -333,7 +333,7 @@ async function RankingsContent({
                       >
                         <span
                           className={cn(
-                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white",
+                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white",
                             i === 0
                               ? "bg-gradient-to-br from-amber-400 to-amber-600"
                               : i === 1

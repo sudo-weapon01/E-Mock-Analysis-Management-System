@@ -30,6 +30,7 @@ export function HeroPreview() {
     { label: "Grade 5", value: 18, colour: gradeColours[6] },
     { label: "Grade 6+", value: 12, colour: gradeColours[8] },
   ];
+  const gradeTotal = grades.reduce((sum, grade) => sum + grade.value, 0);
 
   return (
     <div className="relative mx-auto w-full max-w-3xl">
@@ -40,23 +41,23 @@ export function HeroPreview() {
       />
 
       <TiltCard intensity={5} className="relative">
-        <div className="overflow-hidden rounded-[1.75rem] border border-white/20 bg-card/95 shadow-2xl backdrop-blur">
+        <div className="overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-2xl">
           {/* Fake window chrome */}
-          <div className="flex items-center gap-2 border-b bg-gradient-to-r from-slate-900 to-blue-900 px-4 py-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
-            <p className="ml-2 truncate text-[11px] font-medium text-white/80">
+          <div className="flex items-center gap-2 border-b border-border bg-gradient-to-r from-slate-900 to-blue-900 px-4 py-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" aria-hidden />
+            <p className="ml-2 truncate text-xs font-medium text-white/85">
               E-Mock Analysis — JHS 2 Mock 1 · Term 1
             </p>
-            <span className="ml-auto hidden items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white sm:inline-flex">
-              <Sparkles className="h-2.5 w-2.5" /> Live
+            <span className="ml-auto hidden items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white sm:inline-flex">
+              <Sparkles className="h-3 w-3" aria-hidden /> Live
             </span>
           </div>
 
           <div className="space-y-3 p-3 sm:p-4">
             {/* Mini KPI row */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {[
                 { label: "Students", value: "1,250", icon: Users, tone: "from-blue-600 to-blue-400" },
                 { label: "Classes", value: "24", icon: Trophy, tone: "from-emerald-600 to-emerald-400" },
@@ -65,46 +66,87 @@ export function HeroPreview() {
               ].map((kpi, i) => (
                 <div
                   key={kpi.label}
-                  className="rounded-xl border bg-card p-2 sm:p-2.5"
-                  style={{ animation: "em-fade-up .6s cubic-bezier(.22,1,.36,1) both", animationDelay: `${i * 90}ms` }}
+                  className="rounded-xl border border-border bg-card p-2.5"
+                  style={{
+                    animation: "em-fade-up .6s cubic-bezier(.22,1,.36,1) both",
+                    animationDelay: `${i * 90}ms`,
+                  }}
                 >
-                  <div className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br ${kpi.tone} text-white`}>
-                    <kpi.icon className="h-3 w-3" />
+                  <div
+                    className={`mb-1.5 inline-flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br ${kpi.tone} text-white`}
+                  >
+                    <kpi.icon className="h-3 w-3" aria-hidden />
                   </div>
-                  <p className="text-[9px] uppercase tracking-wider text-muted-foreground">{kpi.label}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">{kpi.label}</p>
                   <p className="text-sm font-bold tabular-nums leading-tight">{kpi.value}</p>
                 </div>
               ))}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr]">
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-xl border border-border bg-card p-3">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Performance analysis
                 </p>
-                <BarChart data={subjects} height={112} suffix="%" primaryLabel="Mean" showGrid={false} />
+                <BarChart
+                  data={subjects}
+                  height={128}
+                  suffix="%"
+                  primaryLabel="Mean"
+                  showGrid
+                  showValues
+                />
               </div>
-              <div className="rounded-xl border bg-card p-2.5">
-                <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="rounded-xl border border-border bg-card p-3">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
                   Grade spread
                 </p>
-                <DonutChart data={grades} size={104} thickness={15} centreLabel="Entries" centreValue="123" legend={false} />
+                <DonutChart
+                  data={grades}
+                  size={104}
+                  thickness={15}
+                  centreLabel="Entries"
+                  centreValue={String(gradeTotal)}
+                  legend={false}
+                />
+                {/* Legend fills the spare half of the card and states the count */}
+                <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1">
+                  {grades.map((grade) => (
+                    <li
+                      key={grade.label}
+                      className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+                    >
+                      <span
+                        aria-hidden
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ background: grade.colour }}
+                      />
+                      <span className="truncate">{grade.label}</span>
+                      <span className="ml-auto font-semibold tabular-nums text-foreground">
+                        {grade.value}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
         </div>
       </TiltCard>
 
-      {/* Floating accent badges for depth */}
-      <div className="pointer-events-none absolute -left-3 top-24 hidden sm:block animate-float">
-        <div className="flex items-center gap-1.5 rounded-xl border border-emerald-300/40 bg-card px-2.5 py-1.5 text-[11px] font-semibold shadow-lg">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+      {/* Floating accent badges — outside the frame, and hidden on phones. */}
+      <div className="pointer-events-none absolute -left-8 top-1/3 hidden md:block animate-float">
+        <div className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-card px-3 py-2 text-xs font-semibold shadow-lg">
+          <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
           Results computed
         </div>
       </div>
-      <div className="pointer-events-none absolute -right-3 bottom-16 hidden sm:block animate-float" style={{ animationDelay: "1.4s" }}>
-        <div className="flex items-center gap-1.5 rounded-xl border border-amber-300/40 bg-card px-2.5 py-1.5 text-[11px] font-semibold shadow-lg">
-          <Trophy className="h-3.5 w-3.5 text-amber-500" />
+      <div
+        className="pointer-events-none absolute -right-8 bottom-1/4 hidden md:block animate-float"
+        style={{ animationDelay: "1.4s" }}
+      >
+        <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-card px-3 py-2 text-xs font-semibold shadow-lg">
+          <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
           Positions ranked
         </div>
       </div>

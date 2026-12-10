@@ -178,7 +178,7 @@ async function BroadsheetContent({
                 {subjects.map((subject) => (
                   <th key={subject.id} className="px-1.5 py-2 text-center font-semibold" title={subject.name}>
                     <span className="block max-w-[54px] truncate">{subject.code ?? subject.name.slice(0, 4)}</span>
-                    <span className="block text-[9px] font-normal text-white/60">
+                    <span className="block text-xs font-normal text-white/60">
                       {subject.isCore ? "core" : "elec"}
                     </span>
                   </th>
@@ -197,7 +197,7 @@ async function BroadsheetContent({
                   </td>
                   <td className="sticky left-8 z-10 min-w-[150px] bg-inherit px-2 py-1.5">
                     <span className="font-medium">{row.student.fullName}</span>
-                    <span className="ml-1 text-[9px] text-muted-foreground">{row.student.code}</span>
+                    <span className="ml-1 text-xs text-muted-foreground">{row.student.code}</span>
                   </td>
                   {subjects.map((subject) => {
                     const total = row.totals[subject.id];
@@ -242,7 +242,7 @@ async function BroadsheetContent({
                   </span>
                 </td>
                 {subjectSummaries.map((s) => (
-                  <td key={s.subjectId} className="px-1 py-2 text-center text-[10px] tabular-nums">
+                  <td key={s.subjectId} className="px-1 py-2 text-center text-xs tabular-nums">
                     <span className="block font-bold">{s.mean ?? "—"}</span>
                     <span className="block text-emerald-600 dark:text-emerald-400">{s.highest ?? "—"}</span>
                     <span className="block text-rose-600 dark:text-rose-400">{s.lowest ?? "—"}</span>
@@ -256,7 +256,7 @@ async function BroadsheetContent({
           </table>
         </div>
 
-        <div className="mt-4 grid gap-3 border-t pt-3 text-[10px] text-muted-foreground sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 border-t pt-3 text-xs text-muted-foreground sm:grid-cols-3">
           <p>
             <strong className="text-foreground">Grade key:</strong>{" "}
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => (

@@ -1,6 +1,7 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { resolveRouteAccess } from "@/lib/auth/route-access";
+import { isAppPath, PUBLIC_PATH_PREFIXES } from "@/lib/auth/roles";
 import { findDemoAccount } from "@/lib/demo/preview";
 
 /**
@@ -11,6 +12,15 @@ import { findDemoAccount } from "@/lib/demo/preview";
 export async function middleware(request: NextRequest) {
   const { supabaseResponse, supabase, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
+
+  // Public marketing/legal/verification pages and unknown addresses never need
+  // the auth decision below — except for the "already signed in on /login"
+  // redirect, which keeps a signed-in visitor out of the sign-in screen.
+  const isPublic =
+    pathname === "/" || PUBLIC_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (isPublic && pathname !== "/login") {
+    return supabaseResponse;
+  }
 
   // ---- Preview / demo session ---------------------------------------------
   // When there is no usable Supabase session, a signed demo cookie stands in
@@ -71,6 +81,7 @@ export async function middleware(request: NextRequest) {
   // rendering a crash. Health checks and assets stay reachable.
   if (!supabase) {
     if (
+      !isAppPath(pathname) ||
       pathname === "/setup-error" ||
       pathname.startsWith("/api/") ||
       pathname.startsWith("/_next")
@@ -136,7 +147,30 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Run on everything except static assets.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|map|woff2?)$).*)",
+    /*
+     * Only the routes that can actually need an auth decision: the signed-in
+     * application, the sign-in screen and the API. Marketing pages, legal
+     * pages, /verify and anything unknown are served straight through, so a
+     * mistyped URL gets a real 404 instead of a redirect to /login.
+     */
+    "/dashboard/:path*",
+    "/students/:path*",
+    "/results/:path*",
+    "/analysis/:path*",
+    "/analytics/:path*",
+    "/performance/:path*",
+    "/rankings/:path*",
+    "/broadsheet/:path*",
+    "/report-cards/:path*",
+    "/approvals/:path*",
+    "/settings/:path*",
+    "/help/:path*",
+    "/about/:path*",
+    "/setup/:path*",
+    "/change-password/:path*",
+    "/mfa/:path*",
+    "/super-admin/:path*",
+    "/login",
+    "/api/:path*",
   ],
 };

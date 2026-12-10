@@ -1,5 +1,10 @@
 import type { ProfileRole } from "@/lib/supabase/database.types";
-import { PUBLIC_PATH_PREFIXES, isSuperAdminPath, homePathForRole } from "@/lib/auth/roles";
+import {
+  PUBLIC_PATH_PREFIXES,
+  isSuperAdminPath,
+  isAppPath,
+  homePathForRole,
+} from "@/lib/auth/roles";
 
 /**
  * Pure route-access decision used by middleware (and unit-tested in
@@ -36,6 +41,11 @@ export function resolveRouteAccess(input: RouteAccessInput): RouteAccess {
       if (mustChangePassword) return { action: "redirect", to: "/change-password" };
       return { action: "redirect", to: homePathForRole(role) };
     }
+    return { action: "allow" };
+  }
+
+  // Unknown addresses are not ours to redirect: let them 404.
+  if (!isAppPath(pathname)) {
     return { action: "allow" };
   }
 

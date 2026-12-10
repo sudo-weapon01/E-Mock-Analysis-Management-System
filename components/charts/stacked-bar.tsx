@@ -29,6 +29,19 @@ export function StackedGradeBar({
 
   return (
     <div className={cn("space-y-3", className)}>
+      {/* Screen-reader equivalent of the 100% stacked bars */}
+      <p className="sr-only">
+        {rows
+          .map((row) => {
+            const total = grades.reduce((a, g) => a + (row.counts[g] ?? 0), 0) || 1;
+            const parts = grades
+              .filter((g) => (row.counts[g] ?? 0) > 0)
+              .map((g) => `Grade ${g}: ${Math.round(((row.counts[g] ?? 0) / total) * 100)}%`);
+            return `${row.label} — ${parts.join(", ")}`;
+          })
+          .join(". ")}
+      </p>
+
       {showLegend ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
           {grades.map((g) => (
