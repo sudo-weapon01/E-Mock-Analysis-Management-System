@@ -51,7 +51,7 @@ export function Logo({
             className={cn(
               "block truncate leading-tight",
               dimensions.sub,
-              invert ? "text-white/70" : "text-muted-foreground",
+              invert ? "text-on-dark-muted" : "text-muted-foreground",
             )}
           >
             Better analysis, brighter future.

@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
  * Circular progress gauge with a gradient arc, animated sweep and a glowing
  * tip. Used for pass rates, cohort performance and per-subject health.
  *
- * The value + short label are centred **inside** the ring with an absolutely
- * positioned overlay that shares the ring's exact box (previously the overlay
- * was a sibling with zero height, so the text fell to the bottom edge of the
- * ring and collided with the caption). Any longer secondary text goes below
- * the ring as ordinary flow content.
+ * Layout contract (this is what the "76% sits at the bottom edge" bug was
+ * about): the ring and its centre label share one `relative` box that is
+ * exactly `size × size`. The number and the short label are vertically and
+ * horizontally centred inside it, the label never wraps, and the longer
+ * caption is ordinary flow text below the ring with 16px of clearance.
  */
 export function RadialGauge({
   value,
@@ -21,6 +21,7 @@ export function RadialGauge({
   thickness,
   label,
   caption,
+  ariaLabel,
   colour = "#2563eb",
   colourTo = "#7c3aed",
   className,
@@ -32,6 +33,8 @@ export function RadialGauge({
   thickness?: number;
   label?: string;
   caption?: string;
+  /** Overrides the generated accessible name for the ring. */
+  ariaLabel?: string;
   colour?: string;
   colourTo?: string;
   className?: string;
@@ -44,7 +47,6 @@ export function RadialGauge({
   const dash = circumference * pct;
   const display = value === null ? "—" : `${Math.round(value)}${max === 100 ? "%" : ""}`;
   const valueFontSize = Math.max(18, Math.round(size * 0.19));
-
   const ringStyle: CSSProperties = { width: size, height: size };
 
   return (
@@ -55,7 +57,12 @@ export function RadialGauge({
           height={size}
           className="-rotate-90"
           role="img"
-          aria-label={`${label ?? "Value"}: ${value === null ? "no data" : `${value} of ${max}`}`}
+          aria-label={
+            ariaLabel ??
+            (value === null
+              ? `${label ?? "Value"}: no data`
+              : `${label ? `${label}: ` : ""}${display}${caption ? `. ${caption}` : ""}`)
+          }
         >
           <defs>
             <linearGradient id={`${uid}-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
@@ -94,17 +101,19 @@ export function RadialGauge({
           />
         </svg>
 
-        {/* Centred inside the ring — shares the ring's box, so it can never
-            drift onto the bottom edge. */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-[18%]">
+        {/* Absolutely positioned, inset-0: centred on the ring's exact box. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-[16%]"
+        >
           <span
-            className="font-bold leading-none tabular-nums"
-            style={{ fontSize: valueFontSize }}
+            className="block leading-none tabular-nums"
+            style={{ fontSize: valueFontSize, fontWeight: 700 }}
           >
             {display}
           </span>
           {label ? (
-            <span className="mt-1.5 block text-center text-xs font-medium leading-tight text-muted-foreground">
+            <span className="block whitespace-nowrap text-xs font-medium leading-none text-muted-foreground">
               {label}
             </span>
           ) : null}
@@ -112,7 +121,7 @@ export function RadialGauge({
       </div>
 
       {caption ? (
-        <p className="mt-3 max-w-[220px] text-center text-xs leading-snug text-muted-foreground">
+        <p className="mt-4 max-w-[240px] text-center text-xs leading-snug text-muted-foreground">
           {caption}
         </p>
       ) : null}

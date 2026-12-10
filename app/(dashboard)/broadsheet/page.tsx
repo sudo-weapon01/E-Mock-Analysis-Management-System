@@ -178,7 +178,7 @@ async function BroadsheetContent({
                 {subjects.map((subject) => (
                   <th key={subject.id} className="px-1.5 py-2 text-center font-semibold" title={subject.name}>
                     <span className="block max-w-[54px] truncate">{subject.code ?? subject.name.slice(0, 4)}</span>
-                    <span className="block text-xs font-normal text-white/60">
+                    <span className="block text-xs font-normal text-on-dark-subtle">
                       {subject.isCore ? "core" : "elec"}
                     </span>
                   </th>

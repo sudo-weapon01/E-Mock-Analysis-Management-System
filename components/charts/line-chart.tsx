@@ -218,22 +218,34 @@ export function LineChart({
         </svg>
 
         {hover !== null ? (
+          /*
+           * The tooltip brings its own colours. It used to rely on `bg-card` +
+           * inherited text, which on the dark analytics band meant a white card
+           * (light theme's `--card`) under white text. slate-900 with slate-50
+           * text is 17:1 and needs no help from the surrounding section.
+           */
           <div
-            className="pointer-events-none absolute top-2 z-10 rounded-lg border bg-card/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur animate-fade-in"
+            aria-hidden
+            className="pointer-events-none absolute top-2 z-20 min-w-[9rem] rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs shadow-xl animate-fade-in"
             style={{
               left: `${(x(hover) / width) * 100}%`,
               transform: "translateX(-50%)",
+              color: "#f8fafc",
             }}
           >
-            <p className="font-semibold">{labels[hover]}</p>
+            <p className="mb-1 font-semibold text-slate-50">{labels[hover]}</p>
             {series.map((s) => (
-              <p key={s.label} className="flex items-center gap-1.5 whitespace-nowrap">
+              <p
+                key={s.label}
+                className="flex items-center gap-1.5 whitespace-nowrap text-slate-200"
+              >
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
+                  aria-hidden
+                  className="h-2 w-2 rounded-full ring-1 ring-white/30"
                   style={{ background: s.colour ?? C.blue }}
                 />
-                {s.label}:{" "}
-                <span className="font-medium tabular-nums">
+                {s.label}:{""}
+                <span className="font-semibold tabular-nums text-white">
                   {s.points[hover] === null ? "—" : `${s.points[hover]!.toFixed(1)}${suffix}`}
                 </span>
               </p>

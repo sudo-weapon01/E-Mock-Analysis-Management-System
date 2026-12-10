@@ -63,7 +63,7 @@ export function BrandPanel() {
             <br />
             <span className="text-gradient-gold">brighter future.</span>
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-on-dark-muted">
             One platform for Mock &amp; SBA score entry, automatic grading, broadsheets, report cards
             and performance analysis — built for Ghanaian JHS schools.
           </p>
@@ -87,13 +87,13 @@ export function BrandPanel() {
           className="max-w-md rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md animate-fade-up"
           style={{ animationDelay: "380ms" }}
         >
-          <div className="flex items-center justify-between text-xs text-white/70">
+          <div className="flex items-center justify-between text-xs text-on-dark-muted">
             <span className="font-medium text-white">JHS 2 Mock 1 — subject means</span>
             <span className="rounded-full bg-amber-300 px-2 py-0.5 font-semibold text-blue-950">
               Term 1
             </span>
           </div>
-          <div className="mt-2 [&_.text-muted-foreground]:text-white/60 [&_.bg-card]:bg-transparent">
+          <div className="mt-2 [&_.text-muted-foreground]:text-on-dark-subtle [&_.bg-card]:bg-transparent">
             <BarChart
               data={[
                 { label: "Eng", value: 78, colour: "#93c5fd" },
@@ -111,15 +111,15 @@ export function BrandPanel() {
           <div className="mt-2 grid min-w-0 grid-cols-3 gap-2 border-t border-white/10 pt-2 text-center">
             <div>
               <p className="text-base font-bold tabular-nums">84.2%</p>
-              <p className="text-xs text-white/70">Average</p>
+              <p className="text-xs text-on-dark-muted">Average</p>
             </div>
             <div>
               <p className="text-base font-bold tabular-nums">12</p>
-              <p className="text-xs text-white/70">Subjects</p>
+              <p className="text-xs text-on-dark-muted">Subjects</p>
             </div>
             <div>
               <p className="text-base font-bold tabular-nums">#3</p>
-              <p className="text-xs text-white/70">Class rank</p>
+              <p className="text-xs text-on-dark-muted">Class rank</p>
             </div>
           </div>
         </div>
@@ -130,7 +130,7 @@ export function BrandPanel() {
           style={{ animationDelay: "460ms" }}
         >
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-200" aria-hidden />
-          <div className="text-sm text-white/80">
+          <div className="text-sm text-on-dark-muted">
             <p className="font-semibold text-white">{SUPPORT.title}</p>
             <p className="mt-0.5 leading-relaxed">{SUPPORT.body}</p>
             <p className="mt-1 font-semibold text-amber-200">{SUPPORT.phone}</p>
@@ -138,7 +138,7 @@ export function BrandPanel() {
         </div>
       </div>
 
-      <p className="relative mt-8 text-xs text-white/65">
+      <p className="relative mt-8 text-xs text-on-dark-subtle">
         © {new Date().getFullYear()} E-Mock Analysis &amp; Report Card Management System
       </p>
     </aside>

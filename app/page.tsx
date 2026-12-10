@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { Container, Section, SectionHeading } from "@/components/site/section";
+import { SkipLink } from "@/components/site/skip-link";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { FeatureCard, type Feature } from "@/components/landing/feature-card";
 import { Faq, ScrollProgress, type FaqItem } from "@/components/landing/faq";
@@ -170,8 +171,11 @@ const FAQ_ITEMS: FaqItem[] = [
 export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <SkipLink />
       <ScrollProgress />
       <SiteHeader />
+
+      <main id="main">
 
       {/* ================= HERO ================= */}
       <section className="relative isolate overflow-hidden">
@@ -282,8 +286,8 @@ export default function LandingPage() {
               <p className="text-2xl font-black tabular-nums sm:text-3xl">
                 <CountUp value={stat.value} suffix={stat.suffix} />
               </p>
-              <p className="eyebrow mt-1 text-white/85">{stat.label}</p>
-              <p className="text-xs text-white/70">{stat.caption}</p>
+              <p className="eyebrow mt-1 text-on-dark">{stat.label}</p>
+              <p className="text-caption text-on-dark-subtle">{stat.caption}</p>
             </Reveal>
           ))}
         </div>
@@ -334,7 +338,7 @@ export default function LandingPage() {
                     <TrendingUp className="h-4 w-4 text-emerald-400" />
                     Performance tracking
                   </CardTitle>
-                  <p className="text-xs text-white/70">
+                  <p className="text-caption text-on-dark-muted">
                     Cohort average from Mid-Term 1 to End of Term 2.
                   </p>
                 </CardHeader>
@@ -358,18 +362,19 @@ export default function LandingPage() {
               <Card className="h-full border-white/15 bg-white/5 backdrop-blur">
                 <CardHeader>
                   <CardTitle className="text-base text-white">Cohort projection</CardTitle>
-                  <p className="text-xs text-white/70">Linear estimate with confidence.</p>
+                  <p className="text-caption text-on-dark-muted">Linear estimate with confidence.</p>
                 </CardHeader>
                 <CardContent className="chart-on-dark flex flex-col items-center justify-center gap-3">
                   <RadialGauge
                     value={76}
                     label="next average"
                     caption="Rising 5.4 pts per assessment"
+                    ariaLabel="Projected next average: 76%, rising 5.4 points per assessment"
                     size={150}
                     colour="#a78bfa"
                     colourTo="#f0abfc"
                   />
-                  <p className="text-center text-xs leading-relaxed text-white/70">
+                  <p className="text-center text-xs leading-relaxed text-on-dark-muted">
                     Projections are labelled estimates — never presented as facts.
                   </p>
                 </CardContent>
@@ -383,7 +388,7 @@ export default function LandingPage() {
                     <Table2 className="h-4 w-4 text-blue-300" />
                     Subject means &amp; grade spread
                   </CardTitle>
-                  <p className="text-xs text-white/70">
+                  <p className="text-caption text-on-dark-muted">
                     Blue bars are core subjects, violet are electives.
                   </p>
                 </CardHeader>
@@ -414,7 +419,7 @@ export default function LandingPage() {
                     <ScanSearch className="h-4 w-4 text-amber-300" />
                     At-risk watchlist
                   </CardTitle>
-                  <p className="text-xs text-white/70">Flagged automatically each assessment.</p>
+                  <p className="text-caption text-on-dark-muted">Flagged automatically each assessment.</p>
                 </CardHeader>
                 <CardContent className="flex flex-1 flex-col gap-2">
                   {[
@@ -429,15 +434,15 @@ export default function LandingPage() {
                       style={{ animation: "em-fade-up .5s ease both", animationDelay: `${i * 80}ms` }}
                     >
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
-                      <span className="min-w-0 flex-1 truncate text-xs font-medium text-white">
+                      <span className="min-w-0 flex-1 truncate text-caption font-medium text-white">
                         {student.name}
                       </span>
-                      <span className="shrink-0 text-xs text-rose-200/90">{student.note}</span>
+                      <span className="shrink-0 text-caption text-rose-200">{student.note}</span>
                     </div>
                   ))}
                   <Link
                     href="/login"
-                    className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/20 px-3 py-2.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                    className="mt-auto inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-white/25 px-3 py-2.5 text-caption font-semibold text-on-dark transition-colors hover:bg-white/10 hover:text-white"
                   >
                     View the full watchlist
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -451,12 +456,15 @@ export default function LandingPage() {
             <Card className="border-white/15 bg-white/5 backdrop-blur">
               <CardHeader>
                 <CardTitle className="text-base text-white">Grade × subject matrix</CardTitle>
-                <p className="text-xs text-white/70">
-                  Every student against every subject — weak spots are impossible to miss.
+                <p className="text-caption text-on-dark-muted">
+                  Class means for every subject. Below-target classes are bold and marked †, so the
+                  weak spots read even without colour.
                 </p>
               </CardHeader>
               <CardContent className="chart-on-dark">
                 <Heatmap
+                  caption="Class × subject matrix: mean score per class and subject"
+                  target={65}
                   columns={["English", "Maths", "Science", "Social", "RME", "ICT", "Arts"]}
                   rows={[
                     { label: "JHS 3A", cells: [78, 71, 75, 82, 86, 81, 74] },
@@ -564,7 +572,7 @@ export default function LandingPage() {
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Better analysis, brighter future.
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-white/85 sm:text-base">
+            <p className="mx-auto mt-3 max-w-xl text-sm text-on-dark sm:text-base">
               Sign in to your school&apos;s workspace, or verify a report card in seconds — no account
               needed.
             </p>
@@ -580,12 +588,14 @@ export default function LandingPage() {
                 </Link>
               </Button>
             </div>
-            <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-white/75">
+            <p className="mt-5 inline-flex items-center gap-1.5 text-caption text-on-dark-muted">
               <Phone className="h-3.5 w-3.5" /> Call or WhatsApp: 024 266 5367
             </p>
           </div>
         </Reveal>
       </section>
+
+      </main>
 
       <SiteFooter />
     </div>

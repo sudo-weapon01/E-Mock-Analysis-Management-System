@@ -49,20 +49,35 @@ export function SiteHeader({ showSections }: { showSections?: boolean }) {
   }, []);
 
   // Highlight the section currently in view (landing page only).
+  //
+  // A thin horizontal band sits just under the sticky header: whichever
+  // section covers that band is the one being read. Because the band is
+  // strictly between the top of the viewport and 40 % of its height, exactly
+  // one section can normally own it, and once the reader scrolls past the last
+  // section (FAQ) nothing intersects — so nothing stays underlined, which is
+  // what used to happen ("How it works" stuck while reading the closing
+  // banner).
   useEffect(() => {
-    if (!sections || typeof IntersectionObserver === "undefined") return;
+    if (!sections || typeof IntersectionObserver === "undefined") {
+      setActive(null);
+      return;
+    }
     const targets = SECTION_LINKS.map((link) => document.getElementById(link.key)).filter(
       (el): el is HTMLElement => Boolean(el),
     );
     if (!targets.length) return;
+
+    const visible = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const next = SECTION_LINKS.map((link) => link.key).find((key) => visible.has(key)) ?? null;
+        setActive(next);
       },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.5] },
+      { rootMargin: "-88px 0px -60% 0px", threshold: 0 },
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
@@ -127,7 +142,7 @@ export function SiteHeader({ showSections }: { showSections?: boolean }) {
       <div className="container-page relative z-50 flex h-16 items-center justify-between gap-3">
         <Logo href="/" size="md" subtitle={false} />
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Sections">
+        <nav className="hidden items-center gap-1 md:flex" aria-label={sections ? "Sections" : "Site"}>
           {sections
             ? SECTION_LINKS.map((link) => (
                 <a
@@ -169,11 +184,13 @@ export function SiteHeader({ showSections }: { showSections?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-            <Link href="/verify">
-              <QrCode className="h-4 w-4" aria-hidden /> Verify a report card
-            </Link>
-          </Button>
+          {sections ? (
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+              <Link href="/verify">
+                <QrCode className="h-4 w-4" aria-hidden /> Verify a report card
+              </Link>
+            </Button>
+          ) : null}
           <Button size="sm" asChild>
             <Link href="/login">
               Sign in <ArrowRight className="h-4 w-4" aria-hidden />
@@ -234,11 +251,13 @@ export function SiteHeader({ showSections }: { showSections?: boolean }) {
                 ),
               )}
               <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
-                <Button variant="outline" className="w-full" asChild>
-                  <Link href="/verify" onClick={close}>
-                    <QrCode className="h-4 w-4" aria-hidden /> Verify a report card
-                  </Link>
-                </Button>
+                {sections ? (
+                  <Button variant="outline" className="w-full" asChild>
+                    <Link href="/verify" onClick={close}>
+                      <QrCode className="h-4 w-4" aria-hidden /> Verify a report card
+                    </Link>
+                  </Button>
+                ) : null}
                 <Button className="w-full" asChild>
                   <Link href="/login" onClick={close}>
                     Sign in

@@ -47,7 +47,7 @@ export function HeroPreview() {
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" aria-hidden />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400/90" aria-hidden />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" aria-hidden />
-            <p className="ml-2 truncate text-xs font-medium text-white/85">
+            <p className="ml-2 truncate text-xs font-medium text-on-dark">
               E-Mock Analysis — JHS 2 Mock 1 · Term 1
             </p>
             <span className="ml-auto hidden items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white sm:inline-flex">
@@ -77,7 +77,7 @@ export function HeroPreview() {
                   >
                     <kpi.icon className="h-3 w-3" aria-hidden />
                   </div>
-                  <p className="text-xs font-medium text-muted-foreground">{kpi.label}</p>
+                  <p className="text-caption font-medium text-muted-foreground">{kpi.label}</p>
                   <p className="text-sm font-bold tabular-nums leading-tight">{kpi.value}</p>
                 </div>
               ))}
@@ -115,7 +115,7 @@ export function HeroPreview() {
                   {grades.map((grade) => (
                     <li
                       key={grade.label}
-                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
+                      className="flex items-center gap-1.5 text-caption text-muted-foreground"
                     >
                       <span
                         aria-hidden
