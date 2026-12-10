@@ -31,7 +31,7 @@ export function Sidebar({ variant, title, subtitle, termBadge, role }: SidebarSh
   return (
     <aside
       className={cn(
-        "sticky top-0 flex h-screen shrink-0 flex-col border-r transition-all duration-200",
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex",
         collapsed ? "w-[68px]" : "w-64",
         isSuper ? "bg-slate-900 text-slate-100 border-slate-800" : "bg-card",
       )}
