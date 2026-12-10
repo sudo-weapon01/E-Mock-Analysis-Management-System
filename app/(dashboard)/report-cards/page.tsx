@@ -13,6 +13,8 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { FilterPills } from "@/components/dashboard/filter-pills";
 import { PrintButton } from "@/components/dashboard/export-actions";
 import { ReportCard, type CardRemarks } from "./report-card";
+import { VerificationControls } from "@/components/report-cards/verification-controls";
+import { loadVerifications } from "@/lib/data/verifications";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SkeletonBlock } from "@/components/ui/loading";
@@ -54,6 +56,7 @@ async function ReportCardsContent({
   studentId?: string;
   showAll: boolean;
 }) {
+  const { profile } = await requireSession();
   const dataset = await loadResultsDataset();
   const assessment = resolveAssessment(dataset, assessmentId);
   const cls = resolveClass(dataset, classId);
@@ -70,6 +73,12 @@ async function ReportCardsContent({
 
   const rows = buildClassRows(dataset, cls.id, assessment.id);
   const visible = showAll ? rows : rows.filter((r) => r.student.id === (studentId ?? rows[0]?.student.id));
+  const verifications =
+    dataset.source === "live" ? await loadVerifications(dataset.school.id, assessment.id) : new Map();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const canIssue = ["ADMIN", "CLASS_TEACHER"].includes(profile.role);
+  const pdfHref = (student?: string) =>
+    `/report-cards/pdf?class=${cls.id}&assessment=${assessment.id}${student ? `&student=${student}` : "&all=1"}`;
   const scale = dataset.gradingScale ?? DEFAULT_GRADE_SCALE;
 
   // Next term begins (best-effort from the assessment label; schools can set it in Settings).
@@ -143,6 +152,15 @@ async function ReportCardsContent({
           }
           actions={
             <>
+              {dataset.source === "live" ? (
+                <a
+                  href={pdfHref(showAll ? undefined : selected?.student.id)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+                >
+                  <FileText className="h-4 w-4" aria-hidden />
+                  Download PDF{showAll ? ` (${visible.length})` : ""}
+                </a>
+              ) : null}
               <PrintButton
                 label={showAll ? `Print all (${rows.length})` : "Print this card"}
               />
@@ -222,25 +240,39 @@ async function ReportCardsContent({
           {visible.map((row) => {
             const index = rows.indexOf(row);
             const remarks = remarksFor(row.student.id, index);
-            // A demo verification code so the QR block renders; live codes come
-            // from report_verifications when cards are issued.
+            const verification = verifications.get(row.student.id) ?? null;
             const code = `DEMO-${row.student.code.slice(-4)}-${assessment!.id.slice(-4).toUpperCase()}`;
+            const activeVerification = verification && !verification.isRevoked ? verification : null;
             const verifyUrl =
               dataset.source === "demo"
-                ? `${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/verify/${code}`
-                : null;
+                ? `${appUrl || "http://localhost:3000"}/verify/${code}`
+                : activeVerification
+                  ? `${appUrl}/verify/${activeVerification.code}`
+                  : null;
 
             return (
-              <ReportCard
-                key={row.student.id}
-                dataset={dataset}
-                row={row}
-                assessmentName={assessment!.name}
-                termName={assessment!.termName}
-                yearName={assessment!.yearName}
-                remarks={remarks}
-                verifyUrl={verifyUrl}
-              />
+              <div key={row.student.id} className="space-y-2">
+                <ReportCard
+                  dataset={dataset}
+                  row={row}
+                  assessmentName={assessment!.name}
+                  termName={assessment!.termName}
+                  yearName={assessment!.yearName}
+                  remarks={remarks}
+                  verifyUrl={verifyUrl}
+                />
+                {dataset.source === "live" ? (
+                  <VerificationControls
+                    studentId={row.student.id}
+                    assessmentId={assessment!.id}
+                    classId={cls.id}
+                    verification={verification}
+                    verifyUrl={verifyUrl}
+                    canIssue={canIssue}
+                    canRevoke={profile.role === "ADMIN"}
+                  />
+                ) : null}
+              </div>
             );
           })}
         </div>

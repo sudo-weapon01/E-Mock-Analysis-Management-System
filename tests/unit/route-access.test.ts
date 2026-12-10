@@ -19,6 +19,7 @@ describe("resolveRouteAccess", () => {
       "/verify",
       "/verify/ABC123",
       "/suspended",
+      "/offline",
     ]) {
       expect(resolveRouteAccess({ ...base, pathname: path, role: null }), path).toEqual({
         action: "allow",

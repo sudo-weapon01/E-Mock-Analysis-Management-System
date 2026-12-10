@@ -6,6 +6,8 @@ import { resolveAssessment, resolveClass, studentsInClass } from "@/lib/data/ana
 import { PageHeader } from "@/components/dashboard/page-header";
 import { FilterPills } from "@/components/dashboard/filter-pills";
 import { ScoreGrid, type GridEntry } from "@/components/results/score-grid";
+import { SheetApproval } from "@/components/results/sheet-approval";
+import { loadSheetState } from "@/lib/data/sheets";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SkeletonBlock } from "@/components/ui/loading";
@@ -43,6 +45,7 @@ async function ResultsContent({
   assessmentId?: string;
   subjectId?: string;
 }) {
+  const { profile } = await requireSession();
   const dataset = await loadResultsDataset();
   const assessment = resolveAssessment(dataset, assessmentId);
   const cls = resolveClass(dataset, classId);
@@ -79,6 +82,22 @@ async function ResultsContent({
   }
 
   const gridStudents = students.map((s) => ({ id: s.id, code: s.code, name: s.fullName }));
+
+  // Approval state for this exact class-subject sheet (Section: workflow).
+  const realSession = dataset.source === "live";
+  const sheet = realSession
+    ? await loadSheetState({
+        schoolId: dataset.school.id,
+        assessmentId: assessment.id,
+        classId: cls.id,
+        subjectId: subject.id,
+      })
+    : null;
+  const sheetStatus = sheet?.status ?? "DRAFT";
+  const locked = sheetStatus === "APPROVED";
+  const canReview = profile.role === "ADMIN";
+  const canSubmit =
+    realSession && ["ADMIN", "CLASS_TEACHER", "SUBJECT_TEACHER"].includes(profile.role);
 
   return (
     <>
@@ -143,9 +162,24 @@ async function ResultsContent({
               {assessment.yearName ? ` · ${assessment.yearName}` : ""} · {students.length} students
             </CardDescription>
           </div>
-          <Badge variant={subject.isCore ? "info" : "secondary"}>
-            {subject.isCore ? "Core subject" : "Elective"}
-          </Badge>
+          <div className="flex flex-col items-end gap-2">
+            <Badge variant={subject.isCore ? "info" : "secondary"}>
+              {subject.isCore ? "Core subject" : "Elective"}
+            </Badge>
+            {realSession ? (
+              <SheetApproval
+                assessmentId={assessment.id}
+                classId={cls.id}
+                subjectId={subject.id}
+                sheetId={sheet?.id ?? null}
+                status={sheetStatus}
+                returnComment={sheet?.returnComment ?? null}
+                submittedAt={sheet?.submittedAt ?? null}
+                canReview={canReview}
+                canSubmit={canSubmit}
+              />
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent>
           {students.length === 0 ? (
@@ -165,7 +199,7 @@ async function ResultsContent({
               classWeight={dataset.school.scoreWeightClass}
               examWeight={dataset.school.scoreWeightExam}
               initial={initial}
-              locked={false}
+              locked={locked}
             />
           )}
         </CardContent>

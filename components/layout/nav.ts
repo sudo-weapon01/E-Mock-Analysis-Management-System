@@ -8,6 +8,7 @@ import {
   Trophy,
   Gauge,
   LineChart,
+  ClipboardCheck,
   Settings,
   HelpCircle,
   Info,
@@ -19,6 +20,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Hidden from teachers — only school administrators see it. */
+  adminOnly?: boolean;
 }
 
 /** School sidebar order is fixed by Section 6 of the spec. */
@@ -28,6 +31,7 @@ export const SCHOOL_NAV: NavItem[] = [
   { label: "Analysis", href: "/analysis", icon: BarChart3 },
   { label: "Report Cards", href: "/report-cards", icon: FileText },
   { label: "Results", href: "/results", icon: Table2 },
+  { label: "Approvals", href: "/approvals", icon: ClipboardCheck, adminOnly: true },
   { label: "Broadsheet", href: "/broadsheet", icon: LayoutGrid },
   { label: "Rankings", href: "/rankings", icon: Trophy },
   { label: "Performance", href: "/performance", icon: Gauge },

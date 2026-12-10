@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SCHOOL_NAV, SUPER_ADMIN_NAV, type NavItem } from "@/components/layout/nav";
+import type { ProfileRole } from "@/lib/supabase/database.types";
 import { logout } from "@/lib/auth/actions";
 
 interface SidebarShellProps {
@@ -16,18 +17,21 @@ interface SidebarShellProps {
   subtitle?: string;
   /** e.g. "Term 1 · 2026/2027" */
   termBadge?: string | null;
+  role?: ProfileRole;
 }
 
-export function Sidebar({ variant, title, subtitle, termBadge }: SidebarShellProps) {
+export function Sidebar({ variant, title, subtitle, termBadge, role }: SidebarShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const items: NavItem[] = variant === "school" ? SCHOOL_NAV : SUPER_ADMIN_NAV;
+  const items: NavItem[] = (variant === "school" ? SCHOOL_NAV : SUPER_ADMIN_NAV).filter(
+    (item) => !item.adminOnly || role === "ADMIN",
+  );
   const isSuper = variant === "super-admin";
 
   return (
     <aside
       className={cn(
-        "sticky top-0 flex h-screen shrink-0 flex-col border-r transition-all duration-200",
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r transition-all duration-200 lg:flex",
         collapsed ? "w-[68px]" : "w-64",
         isSuper ? "bg-slate-900 text-slate-100 border-slate-800" : "bg-card",
       )}
