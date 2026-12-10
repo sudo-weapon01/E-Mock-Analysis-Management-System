@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ForgotPasswordForm } from "@/components/auth/password-forms";
 
 export const metadata: Metadata = {
-  title: "Forgot password — E-Mock Analysis",
+  title: "Reset your password",
 };
 
 export default function ForgotPasswordPage() {

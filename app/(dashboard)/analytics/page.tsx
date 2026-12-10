@@ -285,7 +285,7 @@ async function AnalyticsContent({
                         </span>
                       </div>
                       <Progress value={(projection?.confidence ?? 0) * 100} className="h-1.5" />
-                      <p className="pt-1 text-[10px] leading-relaxed text-muted-foreground">
+                      <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
                         Estimates assume the current trend continues. Always review with a teacher
                         before acting.
                       </p>
@@ -370,7 +370,7 @@ async function AnalyticsContent({
                           {p.projection ? ` · proj ${p.projection.projected}` : ""}
                         </p>
                       </div>
-                      <Badge variant="destructive" className="shrink-0 text-[10px]">
+                      <Badge variant="destructive" className="shrink-0 text-xs">
                         {performanceBand(p.projection?.projected ?? p.row.average).label}
                       </Badge>
                     </div>

@@ -15,15 +15,41 @@ const inter = localFont({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const DESCRIPTION =
+  "Automatic result computation, broadsheets, BECE-style report cards, rankings and predictive analytics for Ghanaian Basic/JHS schools. Better analysis, brighter future.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "E-Mock Analysis & Report Card Management System",
+    default: "E-Mock Analysis — SBA, Mock & Report Card Analysis for Ghanaian Schools",
     template: "%s | E-Mock Analysis",
   },
-  description:
-    "Better Analysis… Brighter Future! The Smart Choice for Efficient Assessment and Performance Management for Ghanaian Basic/JHS schools.",
+  description: DESCRIPTION,
+  applicationName: "E-Mock Analysis",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "E-Mock Analysis",
+    title: "E-Mock Analysis — SBA, Mock & Report Card Analysis for Ghanaian Schools",
+    description: DESCRIPTION,
+    url: SITE_URL,
+    locale: "en_GH",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "E-Mock Analysis — SBA, Mock & Report Card Analysis for Ghanaian Schools",
+    description: DESCRIPTION,
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

@@ -4,7 +4,6 @@ import {
   BarChart3,
   Gauge,
   Trophy,
-  Sparkles,
   GraduationCap,
   Users,
   Percent,
@@ -14,6 +13,9 @@ import {
   Palette,
   Wand2,
 } from "lucide-react";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Container } from "@/components/site/section";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { Reveal } from "@/components/motion/reveal";
@@ -67,33 +69,11 @@ export default function ShowcasePage() {
   });
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-violet-700 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold leading-tight">E-Mock Analysis</p>
-              <p className="text-[11px] text-muted-foreground">Design & motion showcase</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="gold" className="gap-1">
-              <Sparkles className="h-3 w-3" /> Demo data
-            </Badge>
-            <Button size="sm" asChild>
-              <Link href="/login">
-                Sign in <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-muted/30">
+      <SiteHeader />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6">
+      <main className="flex-1">
+        <Container className="space-y-6 py-10 sm:py-12">
         {/* Hero */}
         <PageHeader
           title="Colour, depth & motion"
@@ -102,7 +82,7 @@ export default function ShowcasePage() {
           variant="night"
           badge={<Badge variant="gold">v0.2</Badge>}
           actions={
-            <Button size="sm" variant="gold" asChild>
+            <Button size="sm" variant="outline" asChild>
               <Link href="/">Back to site</Link>
             </Button>
           }
@@ -336,7 +316,7 @@ export default function ShowcasePage() {
                   {variant}
                 </p>
                 <p
-                  className={`relative text-[11px] ${
+                  className={`relative text-xs ${
                     variant === "gold" ? "text-slate-700" : "text-white/70"
                   }`}
                 >
@@ -434,13 +414,16 @@ export default function ShowcasePage() {
           </p>
         </Section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <Palette className="h-3.5 w-3.5" /> Palette: deep blue, gold, mint, sunset, aurora, night
           </span>
           <span>Subject: {firstSubject.name} · {classRows.length} students in {dataset.classes[0].name}</span>
         </footer>
+        </Container>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
@@ -468,9 +451,9 @@ function Section({
 function HeroTile({ label, value, caption }: { label: string; value: string; caption: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/5 p-3 backdrop-blur">
-      <p className="text-[10px] font-medium uppercase tracking-wider text-white/70">{label}</p>
+      <p className="text-xs font-medium text-white/75">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums text-white">{value}</p>
-      <p className="truncate text-[11px] text-white/60">{caption}</p>
+      <p className="truncate text-xs text-white/75">{caption}</p>
     </div>
   );
 }

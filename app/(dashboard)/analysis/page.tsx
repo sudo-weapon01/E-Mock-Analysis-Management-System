@@ -291,7 +291,7 @@ async function AnalysisContent({
                     centreValue={String(gradeSlices.reduce((a, s) => a + s.value, 0))}
                     legend={false}
                   />
-                  <div className="mt-3 grid grid-cols-3 gap-1 text-[10px] text-muted-foreground">
+                  <div className="mt-3 grid grid-cols-3 gap-1 text-xs text-muted-foreground">
                     {gradeSlices.slice(0, 6).map((s) => (
                       <span key={s.label} className="flex items-center gap-1">
                         <span
@@ -368,9 +368,9 @@ async function AnalysisContent({
                         <span className="text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                           {row.average?.toFixed(1) ?? "—"}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">avg</span>
+                        <span className="text-xs text-muted-foreground">avg</span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Aggregate {row.aggregate ?? "—"} · {row.failures} fail
                       </p>
                     </div>
@@ -437,7 +437,7 @@ async function AnalysisContent({
                       >
                         <td className="py-2 pr-3">
                           <span className="font-medium">{s.name}</span>
-                          <Badge variant={s.isCore ? "info" : "secondary"} className="ml-2 text-[10px]">
+                          <Badge variant={s.isCore ? "info" : "secondary"} className="ml-2 text-xs">
                             {s.isCore ? "Core" : "Elective"}
                           </Badge>
                           <span className="block text-[11px] text-muted-foreground">

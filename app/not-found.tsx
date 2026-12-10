@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft, Compass, GraduationCap, LifeBuoy, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Compass, GraduationCap, LifeBuoy, SearchX, ShieldCheck } from "lucide-react";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Container } from "@/components/site/section";
+import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Page not found" };
 
@@ -12,54 +16,62 @@ const LINKS = [
 
 export default function NotFound() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-primary px-4 py-16">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(250,204,21,0.22),transparent_45%),radial-gradient(circle_at_80%_10%,rgba(96,165,250,0.28),transparent_40%),radial-gradient(circle_at_50%_90%,rgba(16,185,129,0.18),transparent_45%)]"
-      />
-      <div className="relative w-full max-w-2xl rounded-3xl border border-white/15 bg-white/95 p-6 shadow-2xl backdrop-blur sm:p-10">
-        <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-          404 · Not found
-        </p>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-          We couldn&apos;t find that page
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          The address may be mistyped, or the page may have moved since your bookmark was saved. Nothing
-          is lost — pick a destination below, or sign in and continue where you left off.
-        </p>
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader />
 
-        <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          {LINKS.map(({ href, label, hint, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex items-start gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
-            >
-              <span className="rounded-xl bg-primary/10 p-2 text-primary">
-                <Icon className="h-4 w-4" aria-hidden />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold group-hover:text-primary">{label}</span>
-                <span className="block text-xs text-muted-foreground">{hint}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
+      <main className="flex-1">
+        <Container className="py-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <SearchX className="h-7 w-7" aria-hidden />
+            </span>
+            <p className="eyebrow mt-6 text-muted-foreground">404 · Not found</p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+              We couldn&apos;t find that page
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
+              The address may be mistyped, or the page may have moved since your bookmark was
+              saved. Nothing is lost — pick a destination below, or sign in and continue where you
+              left off.
+            </p>
+          </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
-          >
-            <ArrowLeft className="h-3 w-3" aria-hidden /> Back to the dashboard
-          </Link>
-          <span>·</span>
-          <span>
-            Need help? Call <span className="font-medium text-foreground">+233 24 266 5367</span>
-          </span>
-        </div>
-      </div>
-    </main>
+          <div className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-2">
+            {LINKS.map(({ href, label, hint, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="group flex items-start gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold group-hover:text-primary">{label}</span>
+                  <span className="block text-xs text-muted-foreground">{hint}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-4 sm:flex-row sm:justify-between">
+            <Button variant="outline" asChild>
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
+                Back to the home page
+              </Link>
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Need help? Call{" "}
+              <a href="tel:+233242665367" className="font-medium text-foreground hover:underline">
+                024 266 5367
+              </a>
+            </p>
+          </div>
+        </Container>
+      </main>
+
+      <SiteFooter />
+    </div>
   );
 }

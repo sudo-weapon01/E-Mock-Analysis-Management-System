@@ -30,7 +30,7 @@ export default function AboutPage() {
             <InfinityIcon className="h-5 w-5 text-primary" /> No renewal / no expiry: lifetime
             licence
           </CardTitle>
-          <CardDescription>Better Analysis… Brighter Future! Version {APP_VERSION}</CardDescription>
+          <CardDescription>Better analysis, brighter future. Version {APP_VERSION}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-muted-foreground">
           <p>

@@ -20,7 +20,7 @@ export function Logo({
   className?: string;
 }) {
   const dimensions = {
-    sm: { box: "h-8 w-8 rounded-lg", icon: "h-4 w-4", title: "text-sm", sub: "text-[10px]" },
+    sm: { box: "h-8 w-8 rounded-[10px]", icon: "h-4 w-4", title: "text-sm", sub: "text-[11px]" },
     md: { box: "h-10 w-10 rounded-xl", icon: "h-5 w-5", title: "text-base", sub: "text-xs" },
     lg: { box: "h-12 w-12 rounded-2xl", icon: "h-6 w-6", title: "text-lg", sub: "text-sm" },
   }[size];
@@ -54,7 +54,7 @@ export function Logo({
               invert ? "text-white/70" : "text-muted-foreground",
             )}
           >
-            Better Analysis… Brighter Future!
+            Better analysis, brighter future.
           </span>
         ) : null}
       </span>
@@ -66,7 +66,13 @@ export function Logo({
   }
 
   return (
-    <Link href={href} className={cn("flex items-center gap-2.5", className)}>
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center gap-2.5 rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className,
+      )}
+    >
       {content}
     </Link>
   );

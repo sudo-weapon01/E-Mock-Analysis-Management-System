@@ -23,11 +23,11 @@ import {
   ScanSearch,
   CheckCircle2,
   Phone,
-  Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { LandingNav } from "@/components/landing/landing-nav";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Container, Section, SectionHeading } from "@/components/site/section";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { FeatureCard, type Feature } from "@/components/landing/feature-card";
 import { Faq, ScrollProgress, type FaqItem } from "@/components/landing/faq";
@@ -40,7 +40,8 @@ import { Heatmap } from "@/components/charts/heatmap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata = {
-  title: "E-Mock Analysis — SBA, Mock & Report Card Analysis for Ghanaian Schools",
+  // `absolute` keeps the root template from appending a second site name.
+  title: { absolute: "E-Mock Analysis — SBA, Mock & Report Card Analysis for Ghanaian Schools" },
   description:
     "Automatic result computation, broadsheets, BECE-style report cards, rankings and predictive analytics for Ghanaian Basic/JHS schools. Lifetime licence — no renewal, no expiry.",
 };
@@ -170,7 +171,7 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <ScrollProgress />
-      <LandingNav />
+      <SiteHeader />
 
       {/* ================= HERO ================= */}
       <section className="relative isolate overflow-hidden">
@@ -183,7 +184,7 @@ export default function LandingPage() {
           <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-emerald-300/20 blur-3xl animate-float" />
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-14 sm:pt-20">
+        <div className="container-page pb-10 pt-16 sm:pt-20">
           <div className="flex flex-col items-center text-center">
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full border border-accent/60 bg-accent/15 px-4 py-1.5 text-xs font-semibold text-accent-foreground shadow-sm sm:text-sm">
@@ -269,8 +270,8 @@ export default function LandingPage() {
       </section>
 
       {/* ================= STATS STRIP ================= */}
-      <section className="border-y bg-gradient-to-r from-slate-900 via-blue-900 to-violet-900 py-8 text-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 sm:grid-cols-4">
+      <section className="border-y border-border bg-gradient-to-r from-slate-900 via-blue-900 to-violet-900 py-10 text-white">
+        <div className="container-page grid grid-cols-2 gap-6 sm:grid-cols-4">
           {[
             { label: "Marks computed", value: 100, suffix: "%", caption: "automatically" },
             { label: "Report cards", value: 5, suffix: " min", caption: "whole class, printed" },
@@ -281,66 +282,51 @@ export default function LandingPage() {
               <p className="text-2xl font-black tabular-nums sm:text-3xl">
                 <CountUp value={stat.value} suffix={stat.suffix} />
               </p>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-white/80">
-                {stat.label}
-              </p>
-              <p className="text-[11px] text-white/50">{stat.caption}</p>
+              <p className="eyebrow mt-1 text-white/85">{stat.label}</p>
+              <p className="text-xs text-white/70">{stat.caption}</p>
             </Reveal>
           ))}
         </div>
       </section>
 
       {/* ================= FEATURES ================= */}
-      <section id="features" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Badge variant="secondary" className="mb-3">
-              Everything included
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              One system for the whole assessment cycle
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-              From the first mark typed to the last report card signed — no spreadsheets, no manual
-              tallies, no re-typing.
-            </p>
-          </Reveal>
+      <Section id="features">
+        <Container>
+          <SectionHeading
+            eyebrow="Everything included"
+            title="One system for the whole assessment cycle"
+            description="From the first mark typed to the last report card signed — no spreadsheets, no manual tallies, no re-typing."
+          />
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature, index) => (
-              <Reveal key={feature.title} delay={Math.min(index, 8) * 55}>
+              <Reveal key={feature.title} delay={Math.min(index, 8) * 55} className="h-full">
                 <FeatureCard feature={feature} />
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
       {/* ================= ANALYTICS SHOWCASE ================= */}
       <section
         id="analytics"
-        className="relative scroll-mt-20 overflow-hidden bg-slate-950 py-16 text-white sm:py-20"
+        className="relative scroll-mt-20 overflow-hidden bg-slate-950 py-20 text-white"
       >
         <div aria-hidden className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,58,237,0.35),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(37,99,235,0.35),transparent_55%)]" />
           <div className="grid-bg absolute inset-0 opacity-30" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-4">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Badge className="mb-3 border-transparent bg-white/15 text-white">
-              <Zap className="mr-1 h-3 w-3" /> Live analytics
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Charts that answer the questions heads actually ask
-            </h2>
-            <p className="mt-3 text-sm text-white/70 sm:text-base">
-              Which subject is dragging the average down? Who is improving? Who is at risk before the
-              mock? It is all computed and drawn for you.
-            </p>
-          </Reveal>
+        <div className="container-page relative">
+          <SectionHeading
+            tone="dark"
+            eyebrow="Live analytics"
+            title="Charts that answer the questions heads actually ask"
+            description="Which subject is dragging the average down? Who is improving? Who is at risk before the mock? It is all computed and drawn for you."
+          />
 
-          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+          <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
             <Reveal className="lg:col-span-2">
               <Card className="h-full border-white/15 bg-white/5 backdrop-blur">
                 <CardHeader>
@@ -348,11 +334,11 @@ export default function LandingPage() {
                     <TrendingUp className="h-4 w-4 text-emerald-400" />
                     Performance tracking
                   </CardTitle>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-white/70">
                     Cohort average from Mid-Term 1 to End of Term 2.
                   </p>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="chart-on-dark">
                   <LineChart
                     labels={["Mid-Term 1", "End Term 1", "Mid-Term 2", "End Term 2"]}
                     series={[
@@ -372,18 +358,18 @@ export default function LandingPage() {
               <Card className="h-full border-white/15 bg-white/5 backdrop-blur">
                 <CardHeader>
                   <CardTitle className="text-base text-white">Cohort projection</CardTitle>
-                  <p className="text-xs text-white/60">Linear estimate with confidence.</p>
+                  <p className="text-xs text-white/70">Linear estimate with confidence.</p>
                 </CardHeader>
-                <CardContent className="flex flex-col items-center gap-3">
+                <CardContent className="chart-on-dark flex flex-col items-center justify-center gap-3">
                   <RadialGauge
                     value={76}
                     label="next average"
-                    caption="Rising 5.4 pts/assessment"
+                    caption="Rising 5.4 pts per assessment"
                     size={150}
                     colour="#a78bfa"
                     colourTo="#f0abfc"
                   />
-                  <p className="text-center text-[11px] leading-relaxed text-white/50">
+                  <p className="text-center text-xs leading-relaxed text-white/70">
                     Projections are labelled estimates — never presented as facts.
                   </p>
                 </CardContent>
@@ -397,12 +383,12 @@ export default function LandingPage() {
                     <Table2 className="h-4 w-4 text-blue-300" />
                     Subject means &amp; grade spread
                   </CardTitle>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-white/70">
                     Blue bars are core subjects, violet are electives.
                   </p>
                 </CardHeader>
                 <CardContent>
-                  <div className="[&_.text-muted-foreground]:text-white/60">
+                  <div className="chart-on-dark">
                     <BarChart
                       data={[
                         { label: "English", value: 78.4, colour: "#60a5fa" },
@@ -422,15 +408,15 @@ export default function LandingPage() {
             </Reveal>
 
             <Reveal delay={120}>
-              <Card className="h-full border-white/15 bg-white/5 backdrop-blur">
+              <Card className="flex h-full flex-col border-white/15 bg-white/5 backdrop-blur">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-base text-white">
                     <ScanSearch className="h-4 w-4 text-amber-300" />
                     At-risk watchlist
                   </CardTitle>
-                  <p className="text-xs text-white/60">Flagged automatically each assessment.</p>
+                  <p className="text-xs text-white/70">Flagged automatically each assessment.</p>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="flex flex-1 flex-col gap-2">
                   {[
                     { name: "Kofi Mensah", note: "2 failing · avg 38.4" },
                     { name: "Ama Boateng", note: "projected 41 · falling" },
@@ -446,9 +432,16 @@ export default function LandingPage() {
                       <span className="min-w-0 flex-1 truncate text-xs font-medium text-white">
                         {student.name}
                       </span>
-                      <span className="shrink-0 text-[10px] text-rose-200/80">{student.note}</span>
+                      <span className="shrink-0 text-[11px] text-rose-200/90">{student.note}</span>
                     </div>
                   ))}
+                  <Link
+                    href="/login"
+                    className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/20 px-3 py-2.5 text-xs font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    View the full watchlist
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
                 </CardContent>
               </Card>
             </Reveal>
@@ -458,11 +451,11 @@ export default function LandingPage() {
             <Card className="border-white/15 bg-white/5 backdrop-blur">
               <CardHeader>
                 <CardTitle className="text-base text-white">Grade × subject matrix</CardTitle>
-                <p className="text-xs text-white/60">
+                <p className="text-xs text-white/70">
                   Every student against every subject — weak spots are impossible to miss.
                 </p>
               </CardHeader>
-              <CardContent>
+              <CardContent className="chart-on-dark">
                 <Heatmap
                   columns={["English", "Maths", "Science", "Social", "RME", "ICT", "Arts"]}
                   rows={[
@@ -481,47 +474,40 @@ export default function LandingPage() {
       </section>
 
       {/* ================= WORKFLOW ================= */}
-      <section id="workflow" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <Badge variant="secondary" className="mb-3">
-              How it works
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Four steps from marks to signed reports
-            </h2>
-          </Reveal>
+      <Section id="workflow">
+        <Container>
+          <SectionHeading eyebrow="How it works" title="Four steps from marks to signed reports" />
 
-          <div className="relative mt-12">
-            {/* connecting line */}
+          <div className="relative mt-14">
+            {/* connector: runs through the centre of the 56px icon plates */}
             <div
               aria-hidden
-              className="absolute left-6 top-0 hidden h-full w-px bg-gradient-to-b from-blue-500 via-violet-500 to-emerald-500 md:left-0 md:top-8 md:h-px md:w-full md:bg-gradient-to-r lg:block"
+              className="absolute inset-x-7 top-7 hidden h-px bg-gradient-to-r from-blue-500 via-violet-500 to-emerald-500 lg:block"
             />
-            <ol className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <ol className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((step, index) => {
                 const Icon = step.icon;
                 return (
                   <Reveal key={step.title} delay={index * 90} as="li" className="relative">
-                    <div className="relative z-10 mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl border bg-card shadow-soft">
-                      <Icon className="h-6 w-6 text-primary" />
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-violet-600 text-[10px] font-bold text-white shadow">
+                    <div className="relative z-10 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card shadow-soft">
+                      <Icon className="h-6 w-6 text-primary" aria-hidden />
+                      <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
                         {index + 1}
                       </span>
                     </div>
-                    <h3 className="text-base font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                   </Reveal>
                 );
               })}
             </ol>
           </div>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
       {/* ================= TRUST / SECURITY ================= */}
-      <section className="border-y bg-muted/40 py-14">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-3">
+      <section className="border-y border-border bg-muted/40 py-20">
+        <div className="container-page grid items-stretch gap-6 sm:grid-cols-3">
           {[
             {
               icon: ShieldCheck,
@@ -539,10 +525,12 @@ export default function LandingPage() {
               body: "No feature is advertised before it works. If a capability is still in progress, the system says so inside the app.",
             },
           ].map((item, i) => (
-            <Reveal key={item.title} delay={i * 80}>
-              <div className="h-full rounded-2xl border bg-card p-5 shadow-soft transition-transform duration-200 hover:-translate-y-1">
-                <item.icon className="mb-3 h-6 w-6 text-primary" />
-                <h3 className="text-sm font-semibold">{item.title}</h3>
+            <Reveal key={item.title} delay={i * 80} className="h-full">
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-soft transition-transform duration-200 hover:-translate-y-1">
+                <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-[10px] bg-primary/10">
+                  <item.icon className="h-5 w-5 text-primary" aria-hidden />
+                </span>
+                <h3 className="text-lg font-semibold">{item.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
               </div>
             </Reveal>
@@ -551,36 +539,32 @@ export default function LandingPage() {
       </section>
 
       {/* ================= FAQ ================= */}
-      <section id="faq" className="scroll-mt-20 py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-4">
-          <Reveal className="mx-auto mb-8 max-w-2xl text-center">
-            <Badge variant="secondary" className="mb-3">
-              Questions
-            </Badge>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Straight answers</h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Including the ones most software pages avoid.
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
+      <Section id="faq">
+        <Container>
+          <SectionHeading
+            eyebrow="Questions"
+            title="Straight answers"
+            description="Including the ones most software pages avoid."
+          />
+          <Reveal delay={80} className="mt-10">
             <Faq items={FAQ_ITEMS} />
           </Reveal>
-        </div>
-      </section>
+        </Container>
+      </Section>
 
       {/* ================= CTA ================= */}
-      <section className="px-4 pb-16">
-        <Reveal className="mx-auto max-w-6xl">
-          <div className="relative isolate overflow-hidden rounded-3xl px-6 py-12 text-center text-white shadow-lift sm:px-12">
+      <section className="pb-20 pt-4">
+        <Reveal className="container-page">
+          <div className="relative isolate overflow-hidden rounded-2xl px-6 py-12 text-center text-white shadow-lift sm:px-12">
             <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-blue-900 via-violet-800 to-blue-700 animate-gradient-x" />
             <div aria-hidden className="grid-bg absolute inset-0 -z-10 opacity-30" />
             <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full bg-white/15 blur-3xl animate-float-slow" />
 
             <GraduationCap className="mx-auto mb-4 h-10 w-10 animate-bob" />
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Better analysis… brighter future
+              Better analysis, brighter future.
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-white/80 sm:text-base">
+            <p className="mx-auto mt-3 max-w-xl text-sm text-white/85 sm:text-base">
               Sign in to your school&apos;s workspace, or verify a report card in seconds — no account
               needed.
             </p>
@@ -590,109 +574,20 @@ export default function LandingPage() {
                   Sign in to your school <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="w-full gap-2 border-white/40 bg-white/10 text-white hover:bg-white/20 sm:w-auto"
-                asChild
-              >
+              <Button size="lg" variant="on-dark" className="w-full gap-2 sm:w-auto" asChild>
                 <Link href="/verify">
                   <QrCode className="h-4 w-4" /> Verify a report card
                 </Link>
               </Button>
             </div>
-            <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-white/60">
+            <p className="mt-5 inline-flex items-center gap-1.5 text-xs text-white/75">
               <Phone className="h-3.5 w-3.5" /> Call or WhatsApp: 024 266 5367
             </p>
           </div>
         </Reveal>
       </section>
 
-      {/* ================= FOOTER ================= */}
-      <footer className="border-t bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="lg:col-span-2">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-900 to-violet-700 text-white">
-                  <GraduationCap className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold leading-tight">E-Mock Analysis</p>
-                  <p className="text-xs text-muted-foreground">
-                    Report Card Management System
-                  </p>
-                </div>
-              </div>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                Assessment and performance management for Ghanaian Basic and Junior High Schools.
-                Lifetime licence — no renewal, no expiry.
-              </p>
-            </div>
-
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Product
-              </p>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <a href="#features" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Features
-                  </a>
-                </li>
-                <li>
-                  <a href="#analytics" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Analytics
-                  </a>
-                </li>
-                <li>
-                  <a href="#workflow" className="text-muted-foreground transition-colors hover:text-foreground">
-                    How it works
-                  </a>
-                </li>
-                <li>
-                  <Link href="/showcase" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Design showcase
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Access
-              </p>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/login" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/verify" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Verify a report
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/privacy" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="text-muted-foreground transition-colors hover:text-foreground">
-                    Terms of Use
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
-            <p>© {new Date().getFullYear()} E-Mock Analysis &amp; Report Card Management System</p>
-            <p className="italic">Better Analysis… Brighter Future!</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

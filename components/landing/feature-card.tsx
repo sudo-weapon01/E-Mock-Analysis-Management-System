@@ -28,7 +28,7 @@ export function FeatureCard({ feature }: { feature: Feature }) {
     <TiltCard intensity={7} className="h-full">
       <article
         className={cn(
-          "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card p-5 shadow-soft",
+          "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-soft",
           feature.span === "wide" && "sm:col-span-2",
         )}
       >
@@ -40,13 +40,13 @@ export function FeatureCard({ feature }: { feature: Feature }) {
 
         <div className="card-3d-layer">
           <div
-            className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
+            className="mb-4 flex h-11 w-11 items-center justify-center rounded-[10px] text-white shadow-md transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
             style={{ backgroundImage: tone.grad, boxShadow: `0 10px 20px -10px ${tone.ring}` }}
           >
             <Icon className="h-5 w-5" />
           </div>
-          <h3 className="text-base font-semibold leading-tight">{feature.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
+          <h3 className="text-lg font-semibold leading-tight">{feature.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
         </div>
 
         <span

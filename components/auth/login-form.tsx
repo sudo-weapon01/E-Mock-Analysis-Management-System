@@ -2,17 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  Eye,
-  EyeOff,
-  LogIn,
-  Mail,
-  Lock,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
-} from "lucide-react";
+import { Eye, EyeOff, LogIn, Mail, Lock, ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,7 +29,7 @@ const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string 
   "signed-out": { title: "Signed out", body: "You have been signed out securely." },
   unavailable: {
     title: "Database unavailable",
-    body: "The database could not be reached, so your session could not be checked. Sign in again, or use a demo account below to keep working.",
+    body: "The database could not be reached, so your session could not be checked. Please try signing in again in a moment.",
   },
 };
 
@@ -47,30 +37,13 @@ const NOTICES: Record<Exclude<LoginNotice, null>, { title: string; body: string 
  * Login form.
  *
  * Rendered inside the server page (no useSearchParams/Suspense) so the inputs
- * are part of the server-rendered HTML and work before hydration. The visual
- * layer adds: gradient focus rings, an animated submit button with a progress
- * sweep, a shake on error and a scroll-reveal entrance.
+ * are part of the server-rendered HTML and work before hydration.
+ *
+ * Credentials are never listed on this screen: staff accounts are created by
+ * the school administrator, and no demo (least of all a Super Admin) login is
+ * exposed publicly.
  */
-export interface DemoAccountHint {
-  email: string;
-  password: string;
-  label: string;
-  description: string;
-}
-
-export function LoginForm({
-  notice = null,
-  email = "",
-  demoAccounts = null,
-  demoMode = false,
-}: {
-  notice?: LoginNotice;
-  email?: string;
-  /** Always offered: the app must never be a dead end without a database. */
-  demoAccounts?: DemoAccountHint[] | null;
-  /** True when no database is configured at all (rather than merely unusable). */
-  demoMode?: boolean;
-}) {
+export function LoginForm({ notice = null, email = "" }: { notice?: LoginNotice; email?: string }) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -85,52 +58,9 @@ export function LoginForm({
         className="pointer-events-none absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-blue-500/15 via-violet-500/10 to-emerald-400/15 blur-2xl"
       />
 
-      {demoAccounts?.length ? (
-        <div className="mb-4 animate-fade-up rounded-2xl border border-amber-300/70 bg-amber-50/90 p-3.5 text-xs shadow-soft backdrop-blur dark:border-amber-900 dark:bg-amber-950/50">
-          <p className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200">
-            <Sparkles className="h-3.5 w-3.5" />
-            {demoMode ? "Preview mode — no database connected" : "Demo accounts"}
-          </p>
-          <p className="mt-1 leading-relaxed text-amber-800/90 dark:text-amber-200/80">
-            {demoMode
-              ? "Sign in with any demo account below. You will see the full app running on sample data."
-              : "These accounts always work, even if the database is not reachable or has not been seeded. You will see sample data."}
-          </p>
-          <div className="mt-2.5 space-y-1.5">
-            {demoAccounts.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                onClick={() => {
-                  const form = formRef.current;
-                  const emailInput = form?.elements.namedItem("email") as HTMLInputElement | null;
-                  const passwordInput = form?.elements.namedItem("password") as HTMLInputElement | null;
-                  if (emailInput) emailInput.value = account.email;
-                  if (passwordInput) passwordInput.value = account.password;
-                  emailInput?.focus();
-                }}
-                className="flex w-full items-center justify-between gap-2 rounded-lg border border-amber-300/70 bg-white/70 px-2.5 py-1.5 text-left transition-colors hover:border-amber-500 hover:bg-white dark:border-amber-900 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold text-amber-950 dark:text-amber-100">
-                    {account.label}
-                  </span>
-                  <span className="block truncate font-mono text-[10px] text-amber-800/80 dark:text-amber-200/70">
-                    {account.email} · {account.password}
-                  </span>
-                </span>
-                <span className="shrink-0 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
-                  Use
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="animate-fade-up overflow-hidden rounded-3xl border bg-card/95 shadow-lift backdrop-blur">
+      <div className="animate-fade-up overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
         {/* Top accent bar */}
-        <div className="h-1 bg-gradient-to-r from-blue-600 via-violet-500 to-emerald-400" />
+        <div className="h-1 bg-primary" />
 
         <div className="p-6 sm:p-8">
           {/* Heading */}
@@ -160,7 +90,7 @@ export function LoginForm({
           >
             {/* Email */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="email" className="text-sm font-medium text-foreground">
                 Email address
               </Label>
               <div className="group relative">
@@ -177,10 +107,10 @@ export function LoginForm({
                   defaultValue={email}
                   placeholder="teacher@school.edu.gh"
                   aria-describedby="email-help"
-                  className="h-11 pl-10 transition-shadow focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]"
+                  className="h-11 pl-10"
                 />
               </div>
-              <p id="email-help" className="text-[11px] text-muted-foreground">
+              <p id="email-help" className="text-xs text-muted-foreground">
                 The email your school administrator registered for you.
               </p>
             </div>
@@ -188,7 +118,7 @@ export function LoginForm({
             {/* Password */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="password" className="text-sm font-medium text-foreground">
                   Password
                 </Label>
                 <Link
@@ -215,7 +145,7 @@ export function LoginForm({
                   }
                   onBlur={() => setCapsLock(false)}
                   aria-describedby={capsLock ? "caps-warning" : undefined}
-                  className="h-11 pl-10 pr-11 transition-shadow focus:shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]"
+                  className="h-11 pl-10 pr-11"
                 />
                 <button
                   type="button"
@@ -228,7 +158,7 @@ export function LoginForm({
                 </button>
               </div>
               {capsLock ? (
-                <p id="caps-warning" className="flex items-center gap-1 text-[11px] font-medium text-amber-600 animate-fade-in">
+                <p id="caps-warning" className="flex items-center gap-1 text-xs font-medium text-amber-600 animate-fade-in">
                   <AlertCircle className="h-3 w-3" /> Caps Lock is on
                 </p>
               ) : null}
@@ -245,7 +175,7 @@ export function LoginForm({
             <Button
               type="submit"
               size="lg"
-              className="sheen group relative w-full overflow-hidden"
+              className="group relative w-full"
               disabled={pending}
             >
               {pending ? (
@@ -272,12 +202,17 @@ export function LoginForm({
             <p className="text-center text-xs text-muted-foreground">
               Staff accounts are created by your school administrator.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
-              <Link href="/verify" className="font-medium text-primary underline-offset-4 hover:underline">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 text-xs">
+              <Link
+                href="/verify"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+              >
                 Verify a report card
               </Link>
-              <span className="text-muted-foreground/40">•</span>
-              <Link href="/" className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              <Link
+                href="/"
+                className="inline-flex min-h-11 items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
                 Back to home
               </Link>
             </div>
@@ -285,7 +220,7 @@ export function LoginForm({
         </div>
       </div>
 
-      <p className="mt-5 text-center text-[11px] text-muted-foreground">
+      <p className="mt-5 text-center text-xs text-muted-foreground">
         Protected by role-based access, rate limiting and optional two-factor authentication.
       </p>
     </div>

@@ -21,17 +21,17 @@ export function AuthSplitLayout({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-md">{children}</div>
         </main>
 
-        <footer className="px-6 pb-6 text-center text-xs text-muted-foreground">
+        <footer className="flex flex-wrap items-center justify-center gap-x-2 px-6 pb-6 text-center text-xs text-muted-foreground">
           <Link href="/privacy" className="hover:text-foreground hover:underline">
-            Privacy Policy
+            Privacy policy
           </Link>
           {" · "}
           <Link href="/terms" className="hover:text-foreground hover:underline">
-            Terms of Use
+            Terms of use
           </Link>
           {" · "}
           <Link href="/verify" className="hover:text-foreground hover:underline">
-            Verify a Report Card
+            Verify a report card
           </Link>
         </footer>
       </div>
@@ -47,11 +47,11 @@ export function AuthCenteredLayout({ children }: { children: React.ReactNode }) 
       <div className="w-full max-w-md">{children}</div>
       <p className="mt-6 text-center text-xs text-muted-foreground">
         <Link href="/privacy" className="hover:underline">
-          Privacy Policy
+          Privacy policy
         </Link>{" "}
         ·{" "}
         <Link href="/terms" className="hover:underline">
-          Terms of Use
+          Terms of use
         </Link>
       </p>
     </div>

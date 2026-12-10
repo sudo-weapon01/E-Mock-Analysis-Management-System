@@ -1,33 +1,36 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { LegalPage } from "@/components/site/legal-page";
 
-export const metadata: Metadata = { title: "Privacy Policy" };
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description:
+    "How E-Mock Analysis collects, uses, stores and protects school and student data under Ghana's Data Protection Act, 2012 (Act 843).",
+};
 
+/**
+ * NOTE (kept out of the rendered page on purpose): this document is a working
+ * draft prepared for the Ghana Data Protection Act, 2012 (Act 843) and must be
+ * reviewed and approved by a qualified legal professional before launch.
+ */
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
-      <Link href="/" className="text-sm text-primary hover:underline">
-        ← Back to home
-      </Link>
-      <h1 className="mt-4 text-3xl font-bold">Privacy Policy</h1>
+    <LegalPage
+      title="Privacy policy"
+      intro="What we collect, why we collect it, and the choices schools have."
+      updated="9 December 2026"
+    >
 
-      <Alert variant="warning" className="mt-6">
-        <AlertTitle>Placeholder — to be reviewed by a legal professional</AlertTitle>
-        <AlertDescription>
-          This document is a working draft prepared for the Ghana Data Protection Act, 2012 (Act
-          843). It must be reviewed and approved by a qualified legal professional before launch.
-        </AlertDescription>
-      </Alert>
-
-      <article className="prose prose-neutral mt-8 space-y-6 text-sm leading-relaxed text-muted-foreground">
         <section>
           <h2 className="mb-2 text-lg font-semibold text-foreground">1. Who we are</h2>
           <p>
             E-Mock Analysis &amp; Report Card Management System (“the Application”) is operated by
             the software owner (the “Developer”). The Application is provided to schools under a
-            lifetime licence with no renewal or expiry. Questions about this policy: use the contact
-            details on the About page.
+            lifetime licence with no renewal or expiry. Questions about this policy: phone or
+            WhatsApp {" "}
+            <a href="tel:+233242665367" className="font-medium text-primary hover:underline">
+              024 266 5367
+            </a>
+            .
           </p>
         </section>
 
@@ -120,12 +123,15 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-foreground">8. Changes &amp; contact</h2>
           <p>
-            We will notify schools in-app before material changes to this policy. Contact: the
-            Developer via the phone/WhatsApp number shown on the About page and the
-            suspended-account screen.
+            We will notify schools in-app before material changes to this policy. Data-protection
+            questions and requests can be sent to the Developer on{" "}
+            <a href="tel:+233242665367" className="font-medium text-primary hover:underline">
+              024 266 5367
+            </a>{" "}
+            (phone or WhatsApp), or through the school administrator, who acts as the data
+            controller for student records.
           </p>
         </section>
-      </article>
-    </div>
+    </LegalPage>
   );
 }

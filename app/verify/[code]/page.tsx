@@ -6,8 +6,11 @@ import { createPublicClient } from "@/lib/supabase/public";
 import { rateLimit } from "@/lib/security/rate-limit";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SiteHeader } from "@/components/site/site-header";
+import { SiteFooter } from "@/components/site/site-footer";
+import { Container } from "@/components/site/section";
 
-export const metadata: Metadata = { title: "Verify Report" };
+export const metadata: Metadata = { title: "Verification result" };
 export const dynamic = "force-dynamic";
 
 interface VerificationSnapshot {
@@ -67,12 +70,20 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
   const ok = !notFound && snapshot !== null;
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 px-4 py-10">
-      <Link href="/verify" className="mb-6 text-sm text-primary hover:underline">
-        ← Try another code
-      </Link>
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader />
 
-      <Card className="w-full max-w-lg">
+      <main className="flex-1 bg-muted/40">
+        <Container className="py-20">
+          <div className="mx-auto max-w-xl">
+            <Link
+              href="/verify"
+              className="mb-6 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+            >
+              ← Try another code
+            </Link>
+
+            <Card>
         <CardHeader>
           <div
             className={`mb-2 flex h-12 w-12 items-center justify-center rounded-2xl ${
@@ -80,9 +91,9 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
             }`}
           >
             {ok ? (
-              <CheckCircle2 className="h-6 w-6 text-green-600" />
+              <CheckCircle2 className="h-6 w-6 text-green-600" aria-hidden />
             ) : (
-              <XCircle className="h-6 w-6 text-destructive" />
+              <XCircle className="h-6 w-6 text-destructive" aria-hidden />
             )}
           </div>
           <CardTitle className="text-xl">{ok ? "Genuine report" : "Not found / revoked"}</CardTitle>
@@ -99,7 +110,7 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
                   ["School", snapshot.schoolName ?? "—"],
                   ["Class", snapshot.class ?? snapshot.className ?? "—"],
                   [
-                    "Term / Assessment",
+                    "Term / assessment",
                     `${snapshot.term ?? "—"}${snapshot.assessment ? ` · ${snapshot.assessment}` : ""}`,
                   ],
                   ["Aggregate", String(snapshot.aggregate ?? "—")],
@@ -114,7 +125,7 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
                 ] as const
               ).map(([label, value]) => (
                 <div key={label} className="rounded-xl border p-3">
-                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
                   <dd className="font-semibold">{value}</dd>
                 </div>
               ))}
@@ -130,7 +141,7 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
           <div className="mt-6 flex items-center justify-between gap-2">
             <Button variant="outline" asChild>
               <Link href="/verify">
-                <QrCode className="h-4 w-4" /> New code
+                <QrCode className="h-4 w-4" aria-hidden /> New code
               </Link>
             </Button>
             <Button variant="ghost" asChild>
@@ -138,7 +149,12 @@ export default async function VerifyCodePage({ params }: { params: Promise<{ cod
             </Button>
           </div>
         </CardContent>
-      </Card>
+            </Card>
+          </div>
+        </Container>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }

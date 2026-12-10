@@ -18,7 +18,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="mx-auto max-w-3xl divide-y divide-border overflow-hidden rounded-2xl border bg-card shadow-soft">
+    <div className="mx-auto max-w-3xl divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
       {items.map((item, index) => {
         const isOpen = open === index;
         return (
@@ -27,7 +27,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
               type="button"
               onClick={() => setOpen(isOpen ? null : index)}
               aria-expanded={isOpen}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/50"
+              className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             >
               <span className="text-sm font-semibold sm:text-base">{item.question}</span>
               <ChevronDown
@@ -42,7 +42,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
               style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
             >
               <div className="overflow-hidden">
-                <p className="px-5 pb-4 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+                <p className="px-6 pb-5 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
               </div>
             </div>
           </div>

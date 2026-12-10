@@ -22,7 +22,7 @@ export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(forgotPassword, forgotInitial);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Reset your password</h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -52,6 +52,7 @@ export function ForgotPasswordForm() {
             autoComplete="email"
             required
             placeholder="teacher@school.edu.gh"
+            className="h-11"
           />
         </div>
 
@@ -88,7 +89,7 @@ export function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState(resetPassword, resetInitial);
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+    <div className="rounded-2xl border border-border bg-card p-6 shadow-soft sm:p-8">
       <div className="mb-6">
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground">
           <KeyRound className="h-5 w-5 text-primary" aria-hidden /> Choose a new password
@@ -109,6 +110,7 @@ export function ResetPasswordForm() {
             required
             minLength={8}
             placeholder="At least 8 characters"
+            className="h-11"
           />
         </div>
         <div className="space-y-2">
@@ -121,6 +123,7 @@ export function ResetPasswordForm() {
             required
             minLength={8}
             placeholder="Repeat the password"
+            className="h-11"
           />
         </div>
 

@@ -8,51 +8,57 @@
   destructive actions. shadcn-style CSS variables so light/dark both work.
 */
 :root {
-  --background: 216 100% 99%;
-  --foreground: 222 47% 11%;
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
+  /* Full colour values — the `@theme inline` map below resolves utilities to
+     these directly, so `bg-primary`, `text-muted-foreground` and opacity
+     modifiers (`bg-primary/90`) all compile to valid CSS. Bare HSL triples
+     would make `var(--primary)` an invalid colour and silently fall back. */
+  --background: hsl(216 100% 99%);
+  --foreground: hsl(222 47% 11%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222 47% 11%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222 47% 11%);
   /* primary deep blue #1E3A8A / #2563EB */
-  --primary: 222 76% 34%;
-  --primary-foreground: 210 40% 98%;
-  --secondary: 214 32% 91%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 214 32% 91%;
-  --muted-foreground: 215 16% 47%;
-  --accent: 45 93% 47%; /* gold #FACC15 */
-  --accent-foreground: 222 47% 11%;
-  --destructive: 0 72% 51%; /* red #DC2626 */
-  --destructive-foreground: 210 40% 98%;
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 222 76% 34%;
+  --primary: hsl(222 76% 34%);
+  --primary-foreground: hsl(210 40% 98%);
+  --secondary: hsl(214 32% 95%);
+  --secondary-foreground: hsl(222 47% 11%);
+  --muted: hsl(214 32% 95%);
+  --muted-foreground: hsl(215 20% 35%);
+  --accent: hsl(45 93% 47%); /* gold #FACC15 */
+  --accent-foreground: hsl(222 47% 11%);
+  --destructive: hsl(0 72% 51%); /* red #DC2626 */
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(214 32% 91%);
+  --input: hsl(214 32% 88%);
+  --ring: hsl(222 76% 34%);
   --radius: 0.75rem;
-  --success: 142 71% 35%;
-  --warning: 27 96% 53%;
+  --success: hsl(142 71% 35%);
+  --warning: hsl(27 96% 53%);
 }
 
 .dark {
-  --background: 222 47% 7%;
-  --foreground: 210 40% 98%;
-  --card: 222 43% 11%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222 43% 11%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 217 91% 60%;
-  --primary-foreground: 222 47% 11%;
-  --secondary: 217 33% 20%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 20%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 45 93% 53%;
-  --accent-foreground: 222 47% 11%;
-  --destructive: 0 72% 51%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217 33% 20%;
-  --input: 217 33% 20%;
-  --ring: 217 91% 60%;
+  --background: hsl(222 47% 7%);
+  --foreground: hsl(210 40% 98%);
+  --card: hsl(222 43% 11%);
+  --card-foreground: hsl(210 40% 98%);
+  --popover: hsl(222 43% 11%);
+  --popover-foreground: hsl(210 40% 98%);
+  --primary: hsl(217 91% 60%);
+  --primary-foreground: hsl(222 47% 11%);
+  --secondary: hsl(217 33% 20%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(217 33% 20%);
+  --muted-foreground: hsl(215 20% 72%);
+  --accent: hsl(45 93% 53%);
+  --accent-foreground: hsl(222 47% 11%);
+  --destructive: hsl(0 72% 51%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(217 33% 22%);
+  --input: hsl(217 33% 26%);
+  --ring: hsl(217 91% 60%);
+  --success: hsl(142 71% 45%);
+  --warning: hsl(27 96% 60%);
 }
 
 @theme inline {
@@ -77,11 +83,11 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -89,10 +95,29 @@
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Never allow an accidental horizontal scroll on small screens. */
+    overflow-x: hidden;
+  }
+  /* Minimum legible size for micro-labels across the marketing site. */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+  /* One container + vertical rhythm for every public section. */
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .section-y {
+    @apply py-20;
+  }
+  .section-y-sm {
+    @apply py-14;
   }
 }
 
@@ -279,13 +304,25 @@
 
 /* Animated gradient text */
 .text-gradient {
-  background: var(--grad-brand);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #6d28d9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.text-gradient-gold {
+/* On dark surfaces (auth brand panel, night headers) the bright gold reads
+   better than the deep amber used on light pages. */
+.dark .text-gradient-gold,
+.aurora-bg .text-gradient-gold,
+.on-dark .text-gradient-gold {
   background: var(--grad-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Gold gradient tuned for legibility: the pale #fde68a end was invisible on a
+   light page, so the dark-theme lightness only appears over dark surfaces. */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #b45309 0%, #d97706 45%, #a16207 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -385,6 +422,29 @@
     radial-gradient(ellipse 55% 45% at 85% 20%, rgba(139, 92, 246, 0.5), transparent 60%),
     radial-gradient(ellipse 65% 55% at 70% 90%, rgba(16, 185, 129, 0.35), transparent 60%),
     linear-gradient(160deg, #0b1220 0%, #14235c 45%, #1e3a8a 100%);
+}
+
+/* ---------- Charts on dark surfaces ----------
+   The chart components are theme-aware (they use semantic classes), so a dark
+   card only needs this wrapper to lift label contrast above 4.5:1. */
+.chart-on-dark {
+  color: rgba(255, 255, 255, 0.78);
+}
+.chart-on-dark [class*="text-muted-foreground"] {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+.chart-on-dark [class*="border-border"],
+.chart-on-dark .border-dashed {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+.chart-on-dark .border-b {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.chart-on-dark svg text {
+  fill: rgba(255, 255, 255, 0.78);
+}
+.chart-on-dark .bg-card {
+  background-color: transparent;
 }
 
 /* Horizontal logo / trust marquee */
