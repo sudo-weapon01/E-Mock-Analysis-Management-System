@@ -55,7 +55,7 @@ export function FilterPills({
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {label ? (
-        <span className="mr-1 text-xs font-medium uppercase tracking-wider text-white/70">
+        <span className="mr-1 text-xs font-medium uppercase tracking-wider text-on-dark-muted">
           {label}
         </span>
       ) : null}
@@ -73,7 +73,7 @@ export function FilterPills({
               size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-xs",
               active
                 ? "border-white/60 bg-white text-slate-900 shadow-md scale-[1.03]"
-                : "border-white/25 bg-white/10 text-white/85 hover:bg-white/20 hover:-translate-y-0.5",
+                : "border-white/25 bg-white/10 text-on-dark-muted hover:bg-white/20 hover:-translate-y-0.5",
             )}
           >
             {loadingThis ? <Loader2 className="h-3 w-3 animate-spin" /> : null}

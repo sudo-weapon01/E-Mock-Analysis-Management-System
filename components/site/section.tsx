@@ -64,7 +64,7 @@ export function SectionHeading({
         <p
           className={cn(
             "eyebrow mb-3",
-            tone === "dark" ? "text-white/80" : "text-primary",
+            tone === "dark" ? "text-on-dark-muted" : "text-primary",
           )}
         >
           {eyebrow}
@@ -72,7 +72,11 @@ export function SectionHeading({
       ) : null}
       <h2
         className={cn(
-          "text-2xl font-bold tracking-tight sm:text-3xl",
+          // Balance the line breaks and keep the measure to ~22 characters so a
+          // heading like "Charts that answer the questions heads actually ask"
+          // never leaves one orphan word on its own line.
+          "max-w-[24ch] text-balance text-2xl font-bold tracking-tight sm:text-3xl",
+          align === "center" ? "mx-auto" : "",
           tone === "dark" && "text-white",
         )}
       >
@@ -82,7 +86,7 @@ export function SectionHeading({
         <p
           className={cn(
             "mt-3 text-base leading-relaxed",
-            tone === "dark" ? "text-white/80" : "text-muted-foreground",
+            tone === "dark" ? "text-on-dark-muted" : "text-muted-foreground",
           )}
         >
           {description}

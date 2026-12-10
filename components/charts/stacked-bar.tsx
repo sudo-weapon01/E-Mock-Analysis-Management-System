@@ -82,7 +82,7 @@ export function StackedGradeBar({
                     key={g}
                     onMouseEnter={() => setHover({ row: r, grade: g })}
                     onMouseLeave={() => setHover(null)}
-                    className="group relative flex items-center justify-center text-xs font-semibold text-white/95 transition-opacity duration-150"
+                    className="group relative flex items-center justify-center text-xs font-semibold text-white transition-opacity duration-150"
                     style={{
                       width: `${pct}%`,
                       background: `linear-gradient(180deg, ${gradeColours[g]}, ${gradeColours[g]}cc)`,

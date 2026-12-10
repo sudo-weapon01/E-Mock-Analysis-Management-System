@@ -57,7 +57,7 @@ async function ApprovalsContent({ assessmentId }: { assessmentId?: string }) {
         subtitle="Teachers submit their sheets, you approve or return them with a note. Approved sheets are locked — reopen one if a correction is genuinely needed."
         icon={<ClipboardCheck className="h-6 w-6" />}
         variant="mint"
-        badge={<span className="text-xs font-medium text-white/80">{rows.length} sheets in this assessment</span>}
+        badge={<span className="text-xs font-medium text-on-dark-muted">{rows.length} sheets in this assessment</span>}
         actions={
           (assessments?.length ?? 0) > 1 ? (
             <div className="max-w-md">

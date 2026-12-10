@@ -77,7 +77,7 @@ export function PageHeader({
               <p
                 className={cn(
                   "mt-1 max-w-2xl text-sm",
-                  darkText ? "text-slate-700" : "text-white/80",
+                  darkText ? "text-slate-700" : "text-on-dark-muted",
                 )}
               >
                 {subtitle}

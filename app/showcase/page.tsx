@@ -360,7 +360,7 @@ export default function ShowcasePage() {
                 </p>
                 <p
                   className={`relative text-xs ${
-                    variant === "gold" ? "text-slate-700" : "text-white/70"
+                    variant === "gold" ? "text-slate-700" : "text-on-dark-muted"
                   }`}
                 >
                   Page header gradient
@@ -494,9 +494,9 @@ function Section({
 function HeroTile({ label, value, caption }: { label: string; value: string; caption: string }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/5 p-3 backdrop-blur">
-      <p className="text-xs font-medium text-white/75">{label}</p>
+      <p className="text-xs font-medium text-on-dark-muted">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums text-white">{value}</p>
-      <p className="truncate text-xs text-white/75">{caption}</p>
+      <p className="truncate text-xs text-on-dark-muted">{caption}</p>
     </div>
   );
 }

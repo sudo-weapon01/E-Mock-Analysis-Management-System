@@ -35,6 +35,14 @@
   --radius: 0.75rem;
   --success: hsl(142 71% 35%);
   --warning: hsl(27 96% 53%);
+  /*
+   * Text that sits on the dark navy analytics panels. Solid values, not
+   * alpha blends, so every one keeps a measurable contrast ratio against
+   * #0B1220 / #0F172A: on-dark 18:1, muted 13:1, subtle 9:1.
+   */
+  --on-dark: #f8fafc;
+  --on-dark-muted: #e2e8f0;
+  --on-dark-subtle: #cbd5e1;
 }
 
 .dark {
@@ -59,6 +67,9 @@
   --ring: hsl(217 91% 60%);
   --success: hsl(142 71% 45%);
   --warning: hsl(27 96% 60%);
+  --on-dark: #f8fafc;
+  --on-dark-muted: #e2e8f0;
+  --on-dark-subtle: #cbd5e1;
 }
 
 @theme inline {
@@ -82,12 +93,18 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-success: var(--success);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-on-dark-subtle: var(--on-dark-subtle);
   --color-warning: var(--warning);
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
+  /* 13px step for captions people actually read (chart labels stay at 12px). */
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.45;
   --font-sans:
     var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
@@ -439,10 +456,10 @@
    The chart components are theme-aware (they use semantic classes), so a dark
    card only needs this wrapper to lift label contrast above 4.5:1. */
 .chart-on-dark {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--on-dark-muted);
 }
 .chart-on-dark [class*="text-muted-foreground"] {
-  color: rgba(255, 255, 255, 0.78) !important;
+  color: var(--on-dark-muted) !important;
 }
 .chart-on-dark [class*="border-border"],
 .chart-on-dark .border-dashed {
@@ -452,7 +469,7 @@
   border-color: rgba(255, 255, 255, 0.16);
 }
 .chart-on-dark svg text {
-  fill: rgba(255, 255, 255, 0.78);
+  fill: var(--on-dark-muted);
 }
 .chart-on-dark .bg-card {
   background-color: transparent;

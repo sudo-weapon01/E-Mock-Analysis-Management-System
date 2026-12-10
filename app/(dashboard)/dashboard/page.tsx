@@ -616,9 +616,9 @@ function HeroStat({
 }) {
   return (
     <div className={cn("relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br p-3 backdrop-blur", tone)}>
-      <p className="text-xs font-medium uppercase tracking-wider text-white/70">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-on-dark-muted">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums text-white animate-fade-up">{value}</p>
-      <p className="truncate text-xs text-white/60">{caption}</p>
+      <p className="truncate text-xs text-on-dark-subtle">{caption}</p>
     </div>
   );
 }
