@@ -383,7 +383,7 @@ export function ScoreGrid({
                   <td className="px-3 py-1.5 text-xs text-muted-foreground">{index + 1}</td>
                   <td className="px-3 py-1.5">
                     <p className="font-medium leading-tight">{student.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{student.code}</p>
+                    <p className="text-xs text-muted-foreground">{student.code}</p>
                   </td>
                   <td className="px-2 py-1.5">
                     <NumericCell

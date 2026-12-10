@@ -20,7 +20,7 @@ export function Logo({
   className?: string;
 }) {
   const dimensions = {
-    sm: { box: "h-8 w-8 rounded-[10px]", icon: "h-4 w-4", title: "text-sm", sub: "text-[11px]" },
+    sm: { box: "h-8 w-8 rounded-[10px]", icon: "h-4 w-4", title: "text-sm", sub: "text-xs" },
     md: { box: "h-10 w-10 rounded-xl", icon: "h-5 w-5", title: "text-base", sub: "text-xs" },
     lg: { box: "h-12 w-12 rounded-2xl", icon: "h-6 w-6", title: "text-lg", sub: "text-sm" },
   }[size];

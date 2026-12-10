@@ -28,7 +28,7 @@ const SUPPORT = {
  */
 export function BrandPanel() {
   return (
-    <aside className="aurora-bg relative hidden overflow-y-auto p-10 text-white lg:flex lg:flex-col xl:p-14">
+    <aside className="aurora-bg relative hidden min-w-0 overflow-hidden p-10 text-white lg:flex lg:flex-col xl:p-14">
       {/* Blueprint grid */}
       <div aria-hidden className="grid-bg absolute inset-0 opacity-25" />
 
@@ -52,7 +52,7 @@ export function BrandPanel() {
         <Logo href="/" size="lg" invert />
       </div>
 
-      <div className="relative mt-auto space-y-8 pt-10">
+      <div className="relative mt-auto min-w-0 space-y-8 pt-10">
         <div className="animate-fade-up" style={{ animationDelay: "80ms" }}>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden />
@@ -69,7 +69,7 @@ export function BrandPanel() {
           </p>
         </div>
 
-        <ul className="grid max-w-md grid-cols-2 gap-2.5" style={{ animationDelay: "160ms" }}>
+        <ul className="grid max-w-md min-w-0 grid-cols-2 gap-2.5" style={{ animationDelay: "160ms" }}>
           {VALUE_BADGES.map(({ icon: Icon, label }, i) => (
             <li
               key={label}
@@ -108,7 +108,7 @@ export function BrandPanel() {
               primaryLabel="Mean"
             />
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 border-t border-white/10 pt-2 text-center">
+          <div className="mt-2 grid min-w-0 grid-cols-3 gap-2 border-t border-white/10 pt-2 text-center">
             <div>
               <p className="text-base font-bold tabular-nums">84.2%</p>
               <p className="text-xs text-white/70">Average</p>

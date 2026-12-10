@@ -105,6 +105,17 @@
     /* Never allow an accidental horizontal scroll on small screens. */
     overflow-x: hidden;
   }
+  /* Balanced headings: stops an orphan word ("…heads actually / ask") on the
+     last line of every title, site-wide, without hand-tuned max-widths. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Readability floor: never below 12px anywhere in the UI. */
+  small {
+    font-size: 0.75rem;
+  }
   /* Minimum legible size for micro-labels across the marketing site. */
   .eyebrow {
     @apply text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground;

@@ -432,7 +432,7 @@ export default function LandingPage() {
                       <span className="min-w-0 flex-1 truncate text-xs font-medium text-white">
                         {student.name}
                       </span>
-                      <span className="shrink-0 text-[11px] text-rose-200/90">{student.note}</span>
+                      <span className="shrink-0 text-xs text-rose-200/90">{student.note}</span>
                     </div>
                   ))}
                   <Link
@@ -491,7 +491,7 @@ export default function LandingPage() {
                   <Reveal key={step.title} delay={index * 90} as="li" className="relative">
                     <div className="relative z-10 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card shadow-soft">
                       <Icon className="h-6 w-6 text-primary" aria-hidden />
-                      <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground shadow-sm">
+                      <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground shadow-sm">
                         {index + 1}
                       </span>
                     </div>

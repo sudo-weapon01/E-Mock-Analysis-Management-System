@@ -43,7 +43,7 @@ export function StackedGradeBar({
       </p>
 
       {showLegend ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {grades.map((g) => (
             <span key={g} className="inline-flex items-center gap-1">
               <span
@@ -67,7 +67,7 @@ export function StackedGradeBar({
                   <span className="ml-1.5 font-normal text-muted-foreground">{row.sublabel}</span>
                 ) : null}
               </p>
-              <p className="shrink-0 text-[10px] tabular-nums text-muted-foreground">
+              <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
                 {total} entries
               </p>
             </div>
@@ -82,7 +82,7 @@ export function StackedGradeBar({
                     key={g}
                     onMouseEnter={() => setHover({ row: r, grade: g })}
                     onMouseLeave={() => setHover(null)}
-                    className="group relative flex items-center justify-center text-[9px] font-semibold text-white/95 transition-opacity duration-150"
+                    className="group relative flex items-center justify-center text-xs font-semibold text-white/95 transition-opacity duration-150"
                     style={{
                       width: `${pct}%`,
                       background: `linear-gradient(180deg, ${gradeColours[g]}, ${gradeColours[g]}cc)`,

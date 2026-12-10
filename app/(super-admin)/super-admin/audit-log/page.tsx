@@ -218,7 +218,7 @@ async function AuditContent({
                     <td className="px-4 py-3">
                       <span
                         className={cn(
-                          "inline-block rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold",
+                          "inline-block rounded-md px-2 py-0.5 font-mono text-xs font-semibold",
                           toneFor(row.action),
                         )}
                       >
@@ -228,14 +228,14 @@ async function AuditContent({
                     <td className="px-4 py-3">
                       <p className="font-medium">{row.entity}</p>
                       {row.entity_id ? (
-                        <p className="font-mono text-[11px] text-muted-foreground">{row.entity_id.slice(0, 8)}</p>
+                        <p className="font-mono text-xs text-muted-foreground">{row.entity_id.slice(0, 8)}</p>
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
                       {actor ? (
                         <>
                           <p className="font-medium">{actor.full_name}</p>
-                          <Badge variant="outline" className="mt-0.5 text-[10px]">
+                          <Badge variant="outline" className="mt-0.5 text-xs">
                             {actor.role.replace("_", " ").toLowerCase()}
                           </Badge>
                         </>
@@ -248,7 +248,7 @@ async function AuditContent({
                     </td>
                     <td className="max-w-[320px] px-4 py-3">
                       {details ? (
-                        <code className="block break-all rounded bg-muted/60 px-2 py-1 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                        <code className="block break-all rounded bg-muted/60 px-2 py-1 font-mono text-xs leading-relaxed text-muted-foreground">
                           {details}
                         </code>
                       ) : (

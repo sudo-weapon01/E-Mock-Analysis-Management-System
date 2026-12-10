@@ -264,7 +264,7 @@ async function PerformanceContent({
                     />
                   </div>
 
-                  <div className="mt-2 grid grid-cols-3 gap-1 text-center text-[11px]">
+                  <div className="mt-2 grid grid-cols-3 gap-1 text-center text-xs">
                     <div className="rounded-lg bg-muted/60 py-1">
                       <p className="font-bold tabular-nums">{s.mean ?? "—"}</p>
                       <p className="text-muted-foreground">mean</p>
@@ -279,7 +279,7 @@ async function PerformanceContent({
                     </div>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <div className="mt-2 flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">
                       Boys {s.boysMean ?? "—"} · Girls {s.girlsMean ?? "—"}
                     </span>

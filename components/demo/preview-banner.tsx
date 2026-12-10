@@ -20,7 +20,7 @@ export function PreviewBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-3 print:hidden">
-      <div className="flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-50/95 px-3.5 py-1.5 text-[11px] font-medium text-amber-900 shadow-lift backdrop-blur dark:border-amber-900 dark:bg-amber-950/90 dark:text-amber-100">
+      <div className="flex items-center gap-2 rounded-full border border-amber-300/70 bg-amber-50/95 px-3.5 py-1.5 text-xs font-medium text-amber-900 shadow-lift backdrop-blur dark:border-amber-900 dark:bg-amber-950/90 dark:text-amber-100">
         <FlaskConical className="h-3.5 w-3.5 shrink-0" />
         <span>
           Preview mode — demo data, no database connected.{" "}

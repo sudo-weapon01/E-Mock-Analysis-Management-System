@@ -9,10 +9,43 @@ export interface HeatmapRow {
   cells: (number | null)[];
 }
 
+/** A column header: a plain string, or a short label plus the full name. */
+export type HeatmapColumn = string | { label: string; short?: string };
+
+function columnParts(column: HeatmapColumn) {
+  if (typeof column === "string") return { label: column, short: column };
+  return { label: column.label, short: column.short ?? column.label };
+}
+
+/** `#rrggbb` for a 0–1 value, red → amber → green. */
+function colourForValue(value: number, min: number, max: number) {
+  const span = max - min || 1;
+  const t = Math.max(0, Math.min(1, (value - min) / span));
+  const stops = [
+    [239, 68, 68],
+    [245, 158, 11],
+    [234, 179, 8],
+    [34, 197, 94],
+    [5, 150, 105],
+  ];
+  const scaled = t * (stops.length - 1);
+  const lower = Math.floor(scaled);
+  const upper = Math.min(stops.length - 1, lower + 1);
+  const mix = scaled - lower;
+  const rgb = stops[lower].map((c, i) => Math.round(c + (stops[upper][i] - c) * mix));
+  // Hex keeps alpha suffixes (`${colour}cc`) valid — an `rgb()` string with a
+  // hex alpha appended is invalid CSS and silently dropped the whole gradient,
+  // which is why the cells rendered colourless.
+  return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 /**
  * Grade-distribution heat matrix (students × subjects, or classes × subjects).
  * Cell colour and intensity encode the value; hover reveals the exact figure.
- * Cells fade in on a diagonal so the grid "paints" itself.
+ *
+ * Layout: the table fills its card from `lg` up (subject headers are
+ * abbreviated, with the full name in a tooltip). Below `lg` it keeps a fixed
+ * minimum width with horizontal scrolling and a sticky name column.
  */
 export function Heatmap({
   columns,
@@ -24,7 +57,7 @@ export function Heatmap({
   className,
   compact = false,
 }: {
-  columns: string[];
+  columns: HeatmapColumn[];
   rows: HeatmapRow[];
   min?: number;
   max?: number;
@@ -34,89 +67,101 @@ export function Heatmap({
   compact?: boolean;
 }) {
   const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
-  const span = max - min || 1;
-
-  const defaultColour = (value: number) => {
-    const t = Math.max(0, Math.min(1, (value - min) / span));
-    // red → amber → emerald
-    const stops = [
-      [239, 68, 68],
-      [245, 158, 11],
-      [234, 179, 8],
-      [34, 197, 94],
-      [5, 150, 105],
-    ];
-    const scaled = t * (stops.length - 1);
-    const lower = Math.floor(scaled);
-    const upper = Math.min(stops.length - 1, lower + 1);
-    const mix = scaled - lower;
-    const rgb = stops[lower].map((c, i) => Math.round(c + (stops[upper][i] - c) * mix));
-    return `rgb(${rgb.join(",")})`;
-  };
 
   return (
-    <div className={cn("overflow-x-auto scroll-fade", className)}>
+    <div className={cn("-mx-1 overflow-x-auto px-1 lg:mx-0 lg:overflow-visible lg:px-0", className)}>
       <table
-        className="w-full min-w-[520px] border-separate border-spacing-1 text-xs"
+        className="w-full min-w-[560px] table-fixed border-separate border-spacing-1 text-xs lg:min-w-0"
         aria-label="Value matrix"
       >
         <caption className="sr-only">
-          {`${rows.length} rows by ${columns.length} columns (${columns.join(", ")}). `}
-          {rows.map((row) => `${row.label}: ${row.cells.map((v) => v ?? "no data").join(", ")}`).join(". ")}
+          {`${rows.length} rows by ${columns.length} columns (${columns
+            .map((c) => columnParts(c).label)
+            .join(", ")}). `}
+          {rows
+            .map((row) => `${row.label}: ${row.cells.map((v) => v ?? "no data").join(", ")}`)
+            .join(". ")}
         </caption>
         <thead>
           <tr>
-            <th className="sticky left-0 z-20 w-[92px] min-w-[92px] bg-card text-left text-[11px] font-medium text-muted-foreground" />
-            {columns.map((col) => (
-              <th
-                key={col}
-                className="whitespace-nowrap px-1 pb-1 text-center text-[11px] font-medium text-muted-foreground"
-                title={col}
-              >
-                <span className="mx-auto block max-w-[64px] truncate">{col}</span>
-              </th>
-            ))}
+            <th
+              scope="col"
+              className={cn(
+                "sticky left-0 z-20 w-[92px] bg-card text-left text-xs font-medium text-muted-foreground lg:static",
+                compact ? "h-6" : "h-7",
+              )}
+            >
+              <span className="sr-only">Name</span>
+            </th>
+            {columns.map((column, index) => {
+              const { label, short } = columnParts(column);
+              return (
+                <th
+                  key={`${label}-${index}`}
+                  scope="col"
+                  className="whitespace-nowrap px-1 pb-1 text-center text-xs font-medium text-muted-foreground"
+                  title={label}
+                >
+                  <span className="mx-auto block max-w-full truncate">{short}</span>
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, r) => (
             <tr key={`${row.label}-${r}`}>
-              <th className="sticky left-0 z-10 w-[92px] min-w-[92px] truncate bg-card pr-2 text-left text-[11px] font-medium">
+              <th
+                scope="row"
+                className="sticky left-0 z-10 w-[92px] truncate bg-card pr-2 text-left text-xs font-medium lg:static"
+              >
                 {row.label}
                 {row.sublabel ? (
-                  <span className="block text-[11px] font-normal text-muted-foreground">
+                  <span className="block text-xs font-normal text-muted-foreground">
                     {row.sublabel}
                   </span>
                 ) : null}
               </th>
-              {row.cells.map((value, c) => {
-                const colour = value === null ? null : (colourFor?.(value) ?? defaultColour(value));
+              {columns.map((column, c) => {
+                const value = row.cells[c];
+                const { label } = columnParts(column);
+                const colour =
+                  value === null || value === undefined
+                    ? null
+                    : (colourFor?.(value) ?? colourForValue(value, min, max));
                 const isHover = hover?.row === r && hover?.col === c;
+
                 return (
                   <td key={`${r}-${c}`} className="p-0">
                     <div
                       onMouseEnter={() => setHover({ row: r, col: c })}
                       onMouseLeave={() => setHover(null)}
                       className={cn(
-                        "relative flex items-center justify-center rounded-md text-center font-semibold tabular-nums transition-transform duration-150",
-                        compact ? "h-7 min-w-[38px]" : "h-9 min-w-[46px]",
-                        isHover && "scale-105 ring-2 ring-ring ring-offset-1 ring-offset-card",
-                        value === null && "bg-muted/60 text-muted-foreground/60",
+                        "relative flex items-center justify-center overflow-hidden rounded-md text-center font-semibold tabular-nums transition-transform duration-150",
+                        compact ? "h-7" : "h-9",
+                        isHover && "scale-[1.03] ring-2 ring-ring ring-offset-1 ring-offset-card",
+                        colour === null && "bg-muted text-muted-foreground",
                       )}
                       style={
                         colour
                           ? {
-                              background: `linear-gradient(145deg, ${colour}, ${colour}cc)`,
+                              background: colour,
                               color: "#fff",
-                              boxShadow: `0 3px 8px -3px ${colour}90`,
-                              animation: `em-fade-in .5s ease both`,
+                              boxShadow: `0 3px 8px -3px color-mix(in srgb, ${colour} 55%, transparent)`,
+                              animation: "em-fade-in .5s ease both",
                               animationDelay: `${(r + c) * 22}ms`,
                             }
                           : undefined
                       }
-                      title={`${row.label} · ${columns[c]}: ${value === null ? "—" : `${value}${suffix}`}`}
+                      title={`${row.label} · ${label}: ${value === null || value === undefined ? "—" : `${value}${suffix}`}`}
                     >
-                      {value === null ? "—" : `${Math.round(value * 10) / 10}`}
+                      {colour ? (
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/10"
+                        />
+                      ) : null}
+                      <span className="relative">{value === null || value === undefined ? "—" : Math.round(value * 10) / 10}</span>
                     </div>
                   </td>
                 );

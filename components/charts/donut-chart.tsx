@@ -125,7 +125,7 @@ export function DonutChart({
           <p className="text-2xl font-bold tabular-nums leading-none animate-pop">
             {active ? active.value : (centreValue ?? String(slices.length))}
           </p>
-          <p className="mt-1 max-w-[110px] text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="mt-1 max-w-[110px] text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {active ? active.label : (centreLabel ?? "Categories")}
           </p>
         </div>
