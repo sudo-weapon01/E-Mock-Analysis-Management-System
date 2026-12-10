@@ -440,7 +440,7 @@ async function AnalysisContent({
                           <Badge variant={s.isCore ? "info" : "secondary"} className="ml-2 text-xs">
                             {s.isCore ? "Core" : "Elective"}
                           </Badge>
-                          <span className="block text-[11px] text-muted-foreground">
+                          <span className="block text-xs text-muted-foreground">
                             {s.teacherName ?? "No teacher assigned"}
                           </span>
                         </td>

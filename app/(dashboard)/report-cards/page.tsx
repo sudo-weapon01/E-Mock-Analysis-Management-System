@@ -216,7 +216,7 @@ async function ReportCardsContent({
                 key={row.student.id}
                 href={`?class=${cls.id}&assessment=${assessment.id}&student=${row.student.id}`}
                 className={cn(
-                  "shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+                  "shrink-0 rounded-full border px-2.5 py-1 text-xs transition-colors",
                   row.student.id === selected?.student.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : "bg-card hover:bg-muted",
@@ -324,7 +324,7 @@ function FeatureNote({
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold">{title}</p>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">{body}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{body}</p>
       </div>
     </div>
   );

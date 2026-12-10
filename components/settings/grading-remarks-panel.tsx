@@ -216,7 +216,7 @@ export function RemarksPanel({ templates, canEdit }: { templates: RemarkRow[]; c
                       className="flex items-start justify-between gap-2 rounded-xl border border-border p-3"
                     >
                       <div className="min-w-0">
-                        <Badge variant="secondary" className="mb-1 text-[10px]">
+                        <Badge variant="secondary" className="mb-1 text-xs">
                           Aggregate {template.min_aggregate ?? 0}–{template.max_aggregate ?? "∞"}
                         </Badge>
                         <p className="text-sm">{template.remark}</p>

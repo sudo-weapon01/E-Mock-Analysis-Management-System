@@ -50,7 +50,7 @@ export function HeroPreview() {
             <p className="ml-2 truncate text-xs font-medium text-white/85">
               E-Mock Analysis — JHS 2 Mock 1 · Term 1
             </p>
-            <span className="ml-auto hidden items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold text-white sm:inline-flex">
+            <span className="ml-auto hidden items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white sm:inline-flex">
               <Sparkles className="h-3 w-3" aria-hidden /> Live
             </span>
           </div>
@@ -77,7 +77,7 @@ export function HeroPreview() {
                   >
                     <kpi.icon className="h-3 w-3" aria-hidden />
                   </div>
-                  <p className="text-[11px] font-medium text-muted-foreground">{kpi.label}</p>
+                  <p className="text-xs font-medium text-muted-foreground">{kpi.label}</p>
                   <p className="text-sm font-bold tabular-nums leading-tight">{kpi.value}</p>
                 </div>
               ))}
@@ -85,12 +85,13 @@ export function HeroPreview() {
 
             <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr]">
               <div className="rounded-xl border border-border bg-card p-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Performance analysis
                 </p>
                 <BarChart
                   data={subjects}
-                  height={128}
+                  max={100}
+                  height={124}
                   suffix="%"
                   primaryLabel="Mean"
                   showGrid
@@ -98,7 +99,7 @@ export function HeroPreview() {
                 />
               </div>
               <div className="rounded-xl border border-border bg-card p-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   Grade spread
                 </p>
                 <DonutChart
@@ -114,7 +115,7 @@ export function HeroPreview() {
                   {grades.map((grade) => (
                     <li
                       key={grade.label}
-                      className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+                      className="flex items-center gap-1.5 text-xs text-muted-foreground"
                     >
                       <span
                         aria-hidden
@@ -134,18 +135,21 @@ export function HeroPreview() {
         </div>
       </TiltCard>
 
-      {/* Floating accent badges — outside the frame, and hidden on phones. */}
-      <div className="pointer-events-none absolute -left-8 top-1/3 hidden md:block animate-float">
-        <div className="flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-card px-3 py-2 text-xs font-semibold shadow-lg">
+      {/*
+        Status chips: pinned *above* the mockup (bottom-full), never over it.
+        They used to float over the STUDENTS value and the grade-spread border;
+        sitting in the hero's top margin means they cannot cover any text at any
+        width, and they stay hidden on phones.
+      */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-full mb-3 hidden items-end justify-between gap-3 md:flex">
+        <div className="flex items-center gap-1.5 rounded-[10px] border border-emerald-500/40 bg-card px-3 py-1.5 text-xs font-semibold shadow-soft animate-float">
           <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
           Results computed
         </div>
-      </div>
-      <div
-        className="pointer-events-none absolute -right-8 bottom-1/4 hidden md:block animate-float"
-        style={{ animationDelay: "1.4s" }}
-      >
-        <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-card px-3 py-2 text-xs font-semibold shadow-lg">
+        <div
+          className="flex items-center gap-1.5 rounded-[10px] border border-amber-500/40 bg-card px-3 py-1.5 text-xs font-semibold shadow-soft animate-float"
+          style={{ animationDelay: "1.4s" }}
+        >
           <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
           Positions ranked
         </div>

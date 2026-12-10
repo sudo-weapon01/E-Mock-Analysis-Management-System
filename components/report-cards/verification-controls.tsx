@@ -87,10 +87,10 @@ export function VerificationControls({
       {active ? (
         <>
           <span className="font-medium">Verification</span>
-          <code className="rounded bg-background px-1.5 py-0.5 font-mono text-[11px]">
+          <code className="rounded bg-background px-1.5 py-0.5 font-mono text-xs">
             {verification!.code}
           </code>
-          <Badge variant="success" className="gap-1 text-[10px]">
+          <Badge variant="success" className="gap-1 text-xs">
             Active
           </Badge>
           <Button variant="ghost" size="sm" className="h-6 px-1.5" onClick={copyLink}>

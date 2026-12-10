@@ -33,6 +33,27 @@ import { Button } from "@/components/ui/button";
 import { loadResultsDataset } from "@/lib/data/results-demo";
 import { buildClassRows, buildSchoolSummary, resolveAssessment } from "@/lib/data/analytics";
 
+/**
+ * Subject names are long ("Religious & Moral Education"); charts only have
+ * room for abbreviations, so keep one mapping and pass the full name as the
+ * tooltip everywhere.
+ */
+const SUBJECT_ABBREVIATIONS: Record<string, string> = {
+  "English Language": "Eng",
+  Mathematics: "Maths",
+  "Integrated Science": "Sci",
+  "Social Studies": "Soc",
+  "Religious & Moral Education": "RME",
+  "Ghanaian Language": "Gh. Lang",
+  ICT: "ICT",
+  "Creative Arts": "CA",
+  "Career Technology": "CTech",
+};
+
+function abbreviateSubject(name: string) {
+  return SUBJECT_ABBREVIATIONS[name] ?? (name.length > 8 ? `${name.slice(0, 7)}…` : name);
+}
+
 export const metadata: Metadata = {
   title: "Design & motion showcase",
   description:
@@ -163,7 +184,8 @@ export default function ShowcasePage() {
               <CardContent>
                 <BarChart
                   data={summary.subjectMeans.map((s) => ({
-                    label: s.subject.name.length > 12 ? `${s.subject.name.slice(0, 11)}…` : s.subject.name,
+                    label: abbreviateSubject(s.subject.name),
+                    fullLabel: s.subject.name,
                     value: s.mean,
                     colour: s.subject.isCore ? "#2563eb" : "#7c3aed",
                     sublabel: s.subject.isCore ? "core" : "elective",
@@ -200,9 +222,9 @@ export default function ShowcasePage() {
           </Reveal>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid items-start gap-4 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">
-            <Card className="h-full">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-base">Self-drawing line chart</CardTitle>
                 <CardDescription>
@@ -235,20 +257,35 @@ export default function ShowcasePage() {
           </Reveal>
 
           <Reveal delay={80}>
-            <Card className="h-full">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-base">Radial gauges</CardTitle>
-                <CardDescription>Gradient arc with a glowing tip.</CardDescription>
+                <CardDescription>
+                  Gradient arc, glowing tip, value and label centred inside the ring.
+                </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-wrap items-center justify-center gap-4">
-                <RadialGauge value={summary.passRate} label="pass rate" size={128} />
-                <RadialGauge
-                  value={summary.average}
-                  label="average"
-                  size={128}
-                  colour="#059669"
-                  colourTo="#6ee7b7"
-                />
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap items-center justify-center gap-6">
+                  <RadialGauge
+                    value={summary.passRate}
+                    label="pass rate"
+                    caption={`Grades 1–8 · ${summary.passRate ?? 0}% of ${summary.entries} entries`}
+                    size={132}
+                  />
+                  <RadialGauge
+                    value={summary.average}
+                    label="average"
+                    caption={`School mean across ${summary.subjects} subjects`}
+                    size={132}
+                    colour="#059669"
+                    colourTo="#6ee7b7"
+                  />
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  One shared <code className="rounded bg-muted px-1 py-0.5">RadialGauge</code> renders
+                  every ring in the product — the landing page’s cohort projection, the dashboard
+                  KPIs and this page — so the arc, the label and the caption can never drift apart.
+                </p>
               </CardContent>
             </Card>
           </Reveal>
@@ -271,11 +308,17 @@ export default function ShowcasePage() {
             <Card className="h-full">
               <CardHeader>
                 <CardTitle className="text-base">Performance heat matrix</CardTitle>
-                <CardDescription>Diagonal paint-in, colour + intensity encode value.</CardDescription>
+                <CardDescription>
+                  Colour + intensity encode each student’s mark; hover any cell for the exact
+                  figure. Abbreviated headers carry the full subject name.
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Heatmap
-                  columns={dataset.subjects.map((s) => s.name)}
+                  columns={dataset.subjects.map((s) => ({
+                    label: s.name,
+                    short: abbreviateSubject(s.name),
+                  }))}
                   rows={classRows.slice(0, 8).map((r) => ({
                     label: r.student.fullName,
                     sublabel: r.student.code,
@@ -339,7 +382,7 @@ export default function ShowcasePage() {
                 }}
               >
                 <span className="text-xl font-black">{grade}</span>
-                <span className="text-[10px] opacity-80">
+                <span className="text-xs opacity-80">
                   {grade <= 3 ? "Distinction" : grade <= 6 ? "Credit" : grade <= 8 ? "Pass" : "Fail"}
                 </span>
               </div>

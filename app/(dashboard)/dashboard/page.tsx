@@ -569,7 +569,7 @@ export default async function DashboardPage() {
                     #{index + 1}
                   </span>
                   <p className="mt-2 truncate text-sm font-semibold">{row.student.fullName}</p>
-                  <p className="text-[11px] text-muted-foreground">{row.student.className}</p>
+                  <p className="text-xs text-muted-foreground">{row.student.className}</p>
                   <p className="mt-1 text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                     {row.average?.toFixed(1) ?? "—"}%
                   </p>
@@ -618,7 +618,7 @@ function HeroStat({
     <div className={cn("relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br p-3 backdrop-blur", tone)}>
       <p className="text-xs font-medium uppercase tracking-wider text-white/70">{label}</p>
       <p className="mt-1 text-xl font-bold tabular-nums text-white animate-fade-up">{value}</p>
-      <p className="truncate text-[11px] text-white/60">{caption}</p>
+      <p className="truncate text-xs text-white/60">{caption}</p>
     </div>
   );
 }

@@ -271,7 +271,7 @@ async function RankingsContent({
                         </td>
                         <td className="px-2 py-2">
                           <p className="font-medium leading-tight">{row.student.fullName}</p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {row.student.code} · {row.student.gender === "M" ? "Male" : "Female"}
                           </p>
                         </td>

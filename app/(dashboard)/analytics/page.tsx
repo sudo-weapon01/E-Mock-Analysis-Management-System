@@ -322,7 +322,7 @@ async function AnalyticsContent({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{p.row.student.fullName}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       avg {p.row.average ?? "—"} · agg {p.row.aggregate ?? "—"}
                     </p>
                   </div>
@@ -365,7 +365,7 @@ async function AnalyticsContent({
                       <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{p.row.student.fullName}</p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {p.row.failures} failing · avg {p.row.average ?? "—"}
                           {p.projection ? ` · proj ${p.projection.projected}` : ""}
                         </p>
@@ -428,14 +428,14 @@ async function AnalyticsContent({
                     className="rounded-xl border bg-muted/30 p-3"
                     style={{ animation: "em-fade-up .5s ease both", animationDelay: `${i * 60}ms` }}
                   >
-                    <p className="truncate text-[11px] font-medium text-muted-foreground">
+                    <p className="truncate text-xs font-medium text-muted-foreground">
                       {h.assessment.name}
                     </p>
                     <p className="mt-1 text-lg font-bold tabular-nums">
                       {h.average?.toFixed(1) ?? "—"}
                       <span className="text-xs font-normal text-muted-foreground"> avg</span>
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Agg {h.aggregate ?? "—"} · Pos {h.position ?? "—"}
                       {h.cohortSize ? `/${h.cohortSize}` : ""}
                     </p>
@@ -449,7 +449,7 @@ async function AnalyticsContent({
                     key={p.row.student.id}
                     href={`?class=${cls.id}&assessment=${assessment.id}&student=${p.row.student.id}`}
                     className={cn(
-                      "shrink-0 rounded-full border px-2.5 py-1 text-[11px] transition-colors",
+                      "shrink-0 rounded-full border px-2.5 py-1 text-xs transition-colors",
                       p.row.student.id === selected.row.student.id
                         ? "border-primary bg-primary text-primary-foreground"
                         : "hover:bg-muted",

@@ -125,7 +125,7 @@ export function KpiCard({
           {trend && TrendIcon ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
+                "inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold",
                 trend.value > 0
                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                   : trend.value < 0

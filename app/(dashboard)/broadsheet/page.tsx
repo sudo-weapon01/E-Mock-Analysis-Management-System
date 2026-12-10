@@ -170,7 +170,7 @@ async function BroadsheetContent({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[11px]">
+          <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="bg-slate-900 text-white">
                 <th className="sticky left-0 z-10 bg-slate-900 px-2 py-2 text-left font-semibold">Pos</th>

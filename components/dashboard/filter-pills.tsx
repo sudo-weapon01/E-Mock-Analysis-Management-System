@@ -70,7 +70,7 @@ export function FilterPills({
             aria-pressed={active}
             className={cn(
               "relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border font-medium transition-all duration-200",
-              size === "sm" ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs",
+              size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-xs",
               active
                 ? "border-white/60 bg-white text-slate-900 shadow-md scale-[1.03]"
                 : "border-white/25 bg-white/10 text-white/85 hover:bg-white/20 hover:-translate-y-0.5",
@@ -116,7 +116,7 @@ export function CardFilterPills({
             }}
             aria-pressed={active}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
               active
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:bg-muted/70",

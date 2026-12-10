@@ -111,7 +111,7 @@ export function LineChart({
                 y={y(t) + 4}
                 textAnchor="end"
                 className="fill-muted-foreground"
-                style={{ fontSize: 11 }}
+                style={{ fontSize: 12 }}
               >
                 {Math.round(t)}
               </text>
@@ -126,7 +126,7 @@ export function LineChart({
               y={height - 9}
               textAnchor={i === 0 ? "start" : i === labels.length - 1 ? "end" : "middle"}
               className="fill-muted-foreground"
-              style={{ fontSize: 11 }}
+              style={{ fontSize: 12 }}
             >
               {label}
             </text>
@@ -219,7 +219,7 @@ export function LineChart({
 
         {hover !== null ? (
           <div
-            className="pointer-events-none absolute top-2 z-10 rounded-lg border bg-card/95 px-2.5 py-1.5 text-[11px] shadow-lg backdrop-blur animate-fade-in"
+            className="pointer-events-none absolute top-2 z-10 rounded-lg border bg-card/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur animate-fade-in"
             style={{
               left: `${(x(hover) / width) * 100}%`,
               transform: "translateX(-50%)",

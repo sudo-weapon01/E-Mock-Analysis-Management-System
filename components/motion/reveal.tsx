@@ -39,9 +39,11 @@ export function Reveal({
           }
         }
       },
-      // Fire as soon as an element is a little inside the viewport; a higher
-      // threshold left tall grids blank until the user scrolled well past them.
-      { threshold: 0.01, rootMargin: "0px 0px -8% 0px" },
+      // Reveal once, a little before the element is fully on screen: 10 % of the
+      // element visible and the bottom 10 % of the viewport excluded. Only
+      // opacity/transform animate (see `.reveal`), so nothing ever reserves
+      // empty space while waiting to fire.
+      { threshold: 0.1, rootMargin: "0px 0px -10% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
